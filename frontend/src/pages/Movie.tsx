@@ -8,6 +8,7 @@ import { api } from "../api/client";
 import { MovieCard } from "../components/MovieCard";
 import { Poster } from "../components/Poster";
 import { StarRating } from "../components/StarRating";
+import { WhereToWatch } from "../components/WhereToWatch";
 import { axis, chartTooltip, ContextIcon, ErrorState, Meter, SectionHeader, Skeleton } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { backdrop, plural, runtime } from "../lib/format";
@@ -171,6 +172,8 @@ export default function MoviePage() {
           </div>
         </section>
       )}
+
+      {m && <div className="container-page mt-6"><WhereToWatch movieId={id} /></div>}
 
       <section className="container-page mt-16">
         <SectionHeader eyebrow="Схожі за змістом і настроєм" title="Якщо сподобалось" />

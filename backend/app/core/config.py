@@ -50,7 +50,9 @@ class Settings(BaseSettings):
     # Перенавчання CF-моделі після накопичення нових оцінок користувачів
     RETRAIN_EVERY_N_RATINGS: int = 25
 
+    # Ключ TMDB: збір метаданих (pipeline.fetch_tmdb) і блок «Де подивитися» на сторінці фільму
     TMDB_API_KEY: str | None = None
+    WATCH_TIMEOUT_SECONDS: float = 5.0
 
     @model_validator(mode="after")
     def _require_secret(self) -> "Settings":

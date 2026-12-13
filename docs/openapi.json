@@ -381,6 +381,63 @@
     }
    }
   },
+  "/api/v1/movies/{movie_id}/watch": {
+   "get": {
+    "tags": [
+     "Каталог"
+    ],
+    "summary": "Where To Watch",
+    "description": "FR-22: легальні сервіси, де фільм доступний у країні ``region`` (ISO 3166-1, дані JustWatch через TMDB).",
+    "operationId": "where_to_watch_api_v1_movies__movie_id__watch_get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "movie_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "title": "Movie Id"
+      }
+     },
+     {
+      "name": "region",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "pattern": "^[A-Za-z]{2}$",
+       "default": "UA",
+       "title": "Region"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/movies/{movie_id}/similar": {
    "get": {
     "tags": [
@@ -1986,7 +2043,8 @@
        "rec_click",
        "explanation_open",
        "search",
-       "similar_click"
+       "similar_click",
+       "watch_click"
       ],
       "title": "Event Type"
      },

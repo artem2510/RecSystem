@@ -97,6 +97,20 @@ export interface MovieDetail extends MovieCard {
   user_state: { rating: number | null; watchlist: boolean; hidden: boolean } | null;
 }
 
+export interface WatchProvider {
+  id: number;
+  name: string;
+  logo_path: string | null;
+}
+
+export interface WatchInfo {
+  status: "ok" | "none" | "unavailable";
+  region: string;
+  regions: string[];
+  link: string | null;
+  groups: { type: string; label: string; providers: WatchProvider[] }[];
+}
+
 export interface Page<T> {
   total: number;
   page: number;
@@ -213,6 +227,7 @@ export interface AdminOverview {
   revenue: { active_subscriptions: number; conversion: number; mrr: number; revenue_total: number; revenue_30d: number; sandbox: boolean };
   model: { trained_at: string; train_seconds: number; ratings: number; sbert: boolean };
   latency_7d: { p50: number; p95: number };
+  watch_clicks_30d: number;
 }
 
 export interface AdminUser {

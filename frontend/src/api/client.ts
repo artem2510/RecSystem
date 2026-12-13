@@ -22,6 +22,7 @@ import type {
   TasteMap,
   Taxonomy,
   User,
+  WatchInfo,
 } from "./types";
 
 const BASE = "/api/v1";
@@ -93,6 +94,7 @@ export const api = {
   movies: (p: { q?: string; genre?: number | null; emotion?: string | null; sort?: string; page?: number; size?: number }) =>
     request<Page<MovieCard>>(`/movies${qs(p)}`),
   movie: (id: number) => request<MovieDetail>(`/movies/${id}`),
+  watch: (id: number, region: string) => request<WatchInfo>(`/movies/${id}/watch?region=${encodeURIComponent(region)}`),
   similar: (id: number, k = 12) => request<(MovieCard & { similarity: number })[]>(`/movies/${id}/similar?k=${k}`),
 
   recommendations: (p: RecParams) => request<RecommendationResponse>(`/recommendations${qs({ ...p })}`),

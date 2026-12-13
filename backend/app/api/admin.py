@@ -42,6 +42,8 @@ def overview(db: Session = Depends(get_db)):
         "revenue": revenue_metrics(db),
         "model": {"trained_at": s.trained_at.isoformat(), "train_seconds": round(s.train_seconds, 2),
                   "ratings": s.n_ratings, "sbert": engine.encoder is not None},
+        "watch_clicks_30d": db.scalar(select(func.count()).select_from(InteractionEvent).where(
+            InteractionEvent.event_type == "watch_click", InteractionEvent.created_at >= now - timedelta(days=30))),
         "latency_7d": {"p50": round(float(np.percentile(latency, 50)), 1),
                        "p95": round(float(np.percentile(latency, 95)), 1)},
     }

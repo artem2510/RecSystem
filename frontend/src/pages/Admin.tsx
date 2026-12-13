@@ -57,11 +57,12 @@ function Overview() {
         <Stat label="Фільмів" value={catalog.total.toLocaleString("uk")} hint={`${catalog.unpublished} знято з публікації`} />
         <Stat label="Час відповіді p95" value={`${Math.round(latency.p95)} мс`} hint={`медіана ${Math.round(latency.p50)} мс за 7 днів`} />
       </div>
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Stat label="MRR" value={hryvnia(revenue.mrr)} hint="регулярний місячний дохід" />
         <Stat label="Підписок" value={revenue.active_subscriptions} hint={`конверсія ${pct(revenue.conversion, 1)}`} />
         <Stat label="Виручка за 30 днів" value={hryvnia(revenue.revenue_30d)} />
         <Stat label="Виручка всього" value={hryvnia(revenue.revenue_total)} />
+        <Stat label="Переходи до сервісів" value={q.data.watch_clicks_30d} hint="«Де подивитися» за 30 днів" />
       </div>
       {revenue.sandbox && <p className="text-xs text-fog-500">Фінансові показники сформовано тестовими платежами: реальні кошти не надходили.</p>}
       <div className="card flex flex-wrap items-center justify-between gap-4 p-6">

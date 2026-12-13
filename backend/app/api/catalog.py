@@ -10,6 +10,7 @@ from app.ml.emotions import CONTEXTS, EMOTION_INDEX, EMOTIONS
 from app.models import ROLE_ADMIN, HiddenMovie, Movie, Rating, User, WatchlistItem
 from app.services.engine import engine
 from app.services.signals import load_signals
+from app.services.watch import DEFAULT_REGION, watch_providers
 
 router = APIRouter(tags=["Каталог"])
 
@@ -68,9 +69,7 @@ def list_movies(q: str | None = None, genre: int | None = None, emotion: str | N
 
 @router.get("/movies/{movie_id}")
 def movie_detail(movie_id: int, db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
-    m = db.get(Movie, movie_id)
-    if not m or movie_id not in engine.state.row_of or not (m.is_published or (user and user.role == ROLE_ADMIN)):
-        raise HTTPException(404, "Фільм не знайдено")
+    m = _published_movie(db, movie_id, user)
     sig = load_signals(db, user.id) if user else None
     state = None
     if user:
@@ -84,6 +83,20 @@ def movie_detail(movie_id: int, db: Session = Depends(get_db), user: User | None
                      "overview": m.overview or m.overview_en, "tagline": m.tagline,
                      "backdrop_path": m.backdrop_path, "directors": m.directors, "cast": m.cast,
                      "imdb_id": m.imdb_id, "user_state": state, **engine.movie_insight(movie_id, sig)})
+
+
+def _published_movie(db: Session, movie_id: int, user: User | None) -> Movie:
+    m = db.get(Movie, movie_id)
+    if not m or movie_id not in engine.state.row_of or not (m.is_published or (user and user.role == ROLE_ADMIN)):
+        raise HTTPException(404, "Фільм не знайдено")
+    return m
+
+
+@router.get("/movies/{movie_id}/watch")
+def where_to_watch(movie_id: int, region: str = Query(DEFAULT_REGION, pattern="^[A-Za-z]{2}$"),
+                   db: Session = Depends(get_db), user: User | None = Depends(optional_user)):
+    """FR-22: легальні сервіси, де фільм доступний у країні ``region`` (ISO 3166-1, дані JustWatch через TMDB)."""
+    return watch_providers.for_movie(_published_movie(db, movie_id, user).tmdb_id, region)
 
 
 @router.get("/movies/{movie_id}/similar")

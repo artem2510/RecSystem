@@ -106,3 +106,26 @@ test("сторінка дослідження показує результат�
   for (const title of ["Порівняння методів на «теплих» користувачах", "Холодний старт: якість залежно від кількості оцінок", "Чи справді настрій змінює підбірку"])
     await expect(page.getByRole("heading", { name: title })).toBeVisible();
 });
+
+test("сторінка фільму показує, де його подивитися, і запам'ятовує країну", async ({ page }) => {
+  // Відповідь TMDB підставлено: сценарій не залежить від мережі й ключа API
+  const offers = {
+    UA: { status: "ok", region: "UA", regions: ["PL", "UA"], link: "https://www.themoviedb.org/movie/603/watch?locale=UA",
+      groups: [{ type: "flatrate", label: "Підписка", providers: [{ id: 539, name: "Megogo", logo_path: null }] }] },
+    PL: { status: "none", region: "PL", regions: ["PL", "UA"], link: null, groups: [] },
+  };
+  await page.route(/\/api\/v1\/movies\/\d+\/watch/, (route) => {
+    const region = new URL(route.request().url()).searchParams.get("region") as "UA" | "PL";
+    return route.fulfill({ json: offers[region] });
+  });
+  await page.goto("/catalog");
+  await page.locator('a[href^="/movie/"]').first().click();
+  const block = page.locator("section", { has: page.getByText("Де подивитися") });
+  const megogo = block.getByRole("link", { name: "Megogo" });
+  await expect(megogo).toHaveAttribute("href", offers.UA.link);
+  await expect(block.getByText("Дані про доступність: JustWatch")).toBeVisible();
+  await block.getByLabel("Країна").selectOption("PL");
+  await expect(block.getByText(/не пропонує жоден легальний онлайн-сервіс/)).toBeVisible();
+  await page.reload();
+  await expect(block.getByLabel("Країна")).toHaveValue("PL");
+});

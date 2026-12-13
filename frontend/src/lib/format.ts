@@ -9,6 +9,8 @@ export const poster = (path: string | null, size: "w185" | "w342" | "w500" | "w7
 export const backdrop = (path: string | null, size: "w780" | "w1280" | "original" = "w1280") =>
   path ? `${TMDB}/${size}${path}` : null;
 
+export const providerLogo = (path: string) => `${TMDB}/w92${path}`;
+
 export const runtime = (min: number | null) => {
   if (!min) return null;
   const h = Math.floor(min / 60);

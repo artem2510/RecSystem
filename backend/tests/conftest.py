@@ -33,6 +33,7 @@ os.environ.update({
     "DATABASE_URL": f"sqlite:///{(_tmp / 'test.db').as_posix()}", "SBERT_ENABLED": "false",
     "ENVIRONMENT": "development", "SECRET_KEY": secrets.token_urlsafe(48), "PAYMENT_PROVIDER": "sandbox",
     "ADMIN_EMAIL": ADMIN_EMAIL, "ADMIN_PASSWORD": ADMIN_PASSWORD, "REGISTER_MAX_PER_WINDOW": "1000",
+    "TMDB_API_KEY": "",  # тести не звертаються до мережі
 })
 
 HAS_DATA = _src.exists() and (BACKEND / "data" / "artifacts" / "features.npz").exists()

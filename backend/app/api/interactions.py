@@ -159,7 +159,7 @@ def get_hidden(user: User = Depends(current_user), db: Session = Depends(get_db)
 # ---------------------------------------------------------------- implicit feedback
 
 class EventIn(BaseModel):
-    event_type: Literal["view", "rec_click", "explanation_open", "search", "similar_click"]
+    event_type: Literal["view", "rec_click", "explanation_open", "search", "similar_click", "watch_click"]
     movie_id: int | None = None
     value: float | None = Field(None, ge=0, le=36000)
     context: str | None = Field(None, max_length=32)
