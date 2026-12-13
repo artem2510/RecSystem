@@ -26,7 +26,9 @@ COLD_NS = [0, 1, 2, 3, 5, 10, 20, 40]
 PROFILE_POOL = 40  # перші 40 оцінок — пул профілю, решта — фіксований тест
 
 CFG = hybrid.HybridConfig()
-REPORT_CFG = hybrid.HybridConfig(alpha=0.45, beta=0.35, gamma=0.0, delta=0.0)
+# Ваги зі звіту з переддипломної практики: α = 0.45 (контент), β = 0.35 (CF), γ = 0.20 (емоції), без пріору;
+# без обраного наміру емоційної складової немає, тож α і β нормуються на свою суму (0.5625 і 0.4375)
+REPORT_CFG = hybrid.HybridConfig(alpha=0.45, beta=0.35, gamma=0.20, delta=0.0)
 # абляція: контентна вага не згасає (найкраща конфігурація для цього випадку за E9)
 CONST_ALPHA_CFG = hybrid.HybridConfig(alpha=0.1, delta=4.0, kappa=1.0, kappa_prior=1.0, kappa_alpha=None)
 

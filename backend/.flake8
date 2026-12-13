@@ -3,3 +3,5 @@ max-line-length = 120
 exclude = .venv, data
 per-file-ignores =
     migrations/versions/0001_initial.py: E122, E128
+    # генератор Markdown-таблиць: один рядок коду — один рядок таблиці
+    pipeline/calibration_report.py: E501

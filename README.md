@@ -116,6 +116,7 @@ npm run e2e                               # 7 сценаріїв у браузе
 | 2 | `python -m pipeline.build_features` | ембединги, емоційні профілі, карта |
 | 3 | `python -m pipeline.seed_db --reset` | база даних; **видаляє наявну** |
 | 4 | `python -m pipeline.evaluate` | `data/artifacts/evaluation.json` |
+| 5 | `python -m pipeline.calibration_report` | `docs/CALIBRATION.md` з останнього запуску |
 
 Результати кроків 1, 2 і 4 вже є в репозиторії, тому для запуску досить кроків 0 і 3 (без `--reset`).
 
@@ -144,6 +145,7 @@ docs/
 |---|---|
 | [SRS.md](docs/SRS.md) | технічне завдання, вимоги та їх перевірка |
 | [METHODOLOGY.md](docs/METHODOLOGY.md) | математична модель, алгоритм, експерименти |
+| [CALIBRATION.md](docs/CALIBRATION.md) | параметри моделі та результати їх калібрування |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | C4, UML, ER, масштабування |
 | [QUALITY.md](docs/QUALITY.md) | тестування, навантаження, ISO/IEC 25010 |
 | [MONETIZATION.md](docs/MONETIZATION.md) | бізнес-модель і юридичні умови |

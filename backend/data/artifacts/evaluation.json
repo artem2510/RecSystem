@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T13:39:47",
+ "generated_at": "2026-12-13T13:36:30",
  "dataset": {
   "name": "MovieLens latest-small + TMDB",
   "users": 610,
@@ -33,7 +33,7 @@
   "report_hybrid": {
    "alpha": 0.45,
    "beta": 0.35,
-   "gamma": 0.0,
+   "gamma": 0.2,
    "delta": 0.0,
    "kappa": 10.0,
    "kappa_prior": 1.0,
@@ -505,7 +505,7 @@
     "ild@10": 0.6622573982761443,
     "novelty@10": 1.6470469178559635,
     "n_users": 515,
-    "seconds": 0.07
+    "seconds": 0.23
    },
    "cbf_lsa": {
     "label": "CBF (TF-IDF + LSA)",
@@ -528,7 +528,7 @@
     "ild@10": 0.6216928461512952,
     "novelty@10": 4.814100492209104,
     "n_users": 515,
-    "seconds": 0.17
+    "seconds": 0.43
    },
    "cbf_sbert": {
     "label": "CBF (Sentence-BERT)",
@@ -551,7 +551,7 @@
     "ild@10": 0.5743160420141612,
     "novelty@10": 4.834208876746404,
     "n_users": 515,
-    "seconds": 0.27
+    "seconds": 0.58
    },
    "mf_explicit": {
     "label": "CF: MF явних оцінок",
@@ -574,7 +574,7 @@
     "ild@10": 0.7024420344942971,
     "novelty@10": 4.269861404215007,
     "n_users": 515,
-    "seconds": 0.11
+    "seconds": 0.23
    },
    "ials": {
     "label": "CF: iALS (неявний відгук)",
@@ -597,7 +597,7 @@
     "ild@10": 0.6621772661428684,
     "novelty@10": 2.3966215811083265,
     "n_users": 515,
-    "seconds": 0.32
+    "seconds": 0.77
    },
    "hybrid_report": {
     "label": "Гібрид: ваги звіту (0.45/0.35)",
@@ -620,7 +620,7 @@
     "ild@10": 0.6123340833563452,
     "novelty@10": 3.0847570623852723,
     "n_users": 515,
-    "seconds": 0.57
+    "seconds": 1.16
    },
    "hybrid_const_alpha": {
     "label": "Гібрид: адаптивні β, δ; стала α",
@@ -643,7 +643,7 @@
     "ild@10": 0.6412138931084035,
     "novelty@10": 2.387272369617996,
     "n_users": 515,
-    "seconds": 0.58
+    "seconds": 1.15
    },
    "hybrid_adaptive": {
     "label": "Гібрид: адаптивні ваги",
@@ -666,7 +666,7 @@
     "ild@10": 0.6566898445696849,
     "novelty@10": 2.341444981289608,
     "n_users": 515,
-    "seconds": 0.57
+    "seconds": 1.15
    },
    "hybrid_mmr": {
     "label": "Гібрид: адаптивні ваги + MMR",
@@ -689,7 +689,7 @@
     "ild@10": 0.684381635717744,
     "novelty@10": 2.3685327466738615,
     "n_users": 515,
-    "seconds": 0.72
+    "seconds": 1.55
    }
   },
   "significance_vs_hybrid_adaptive": {
@@ -1165,7 +1165,7 @@
     "factors": 2,
     "rmse": 0.8414933377089381,
     "mae": 0.6382083509128074,
-    "train_seconds": 0.56,
+    "train_seconds": 1.3,
     "train_rmse_curve": [
      0.813893327949191,
      0.7648228361870364,
@@ -1185,7 +1185,7 @@
     "factors": 8,
     "rmse": 0.8463374462795052,
     "mae": 0.6417218262431171,
-    "train_seconds": 0.63,
+    "train_seconds": 1.5,
     "train_rmse_curve": [
      0.7951262676789226,
      0.6893671804452851,
@@ -1205,7 +1205,7 @@
     "factors": 16,
     "rmse": 0.8439812074893397,
     "mae": 0.6424032395441105,
-    "train_seconds": 0.73,
+    "train_seconds": 1.73,
     "train_rmse_curve": [
      0.7716988796793063,
      0.6276202369725782,
@@ -1225,7 +1225,7 @@
     "factors": 24,
     "rmse": 0.8361204222897611,
     "mae": 0.6363291391578138,
-    "train_seconds": 0.9,
+    "train_seconds": 2.09,
     "train_rmse_curve": [
      0.7546623858766681,
      0.5902180579565133,
@@ -1245,7 +1245,7 @@
     "factors": 32,
     "rmse": 0.830474474469019,
     "mae": 0.6340971401785546,
-    "train_seconds": 1.04,
+    "train_seconds": 2.36,
     "train_rmse_curve": [
      0.7385685344439681,
      0.5603285799041549,
@@ -1265,7 +1265,7 @@
     "factors": 48,
     "rmse": 0.8261997055233448,
     "mae": 0.6300860408200727,
-    "train_seconds": 1.35,
+    "train_seconds": 3.24,
     "train_rmse_curve": [
      0.7117774482940913,
      0.5263245984846524,
@@ -1570,5 +1570,5 @@
    "n_samples": 160
   }
  },
- "total_seconds": 103.3
+ "total_seconds": 254.9
 }
