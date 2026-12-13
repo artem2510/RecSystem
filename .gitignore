@@ -33,3 +33,5 @@ Thumbs.db
 .idea/
 .vscode/
 *.log
+# журнал останнього запуску експериментів — доказ калібрування (docs/CALIBRATION.md)
+!backend/data/artifacts/evaluate.log
