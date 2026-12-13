@@ -1,43 +1,14 @@
 @echo off
 chcp 65001 >nul
-echo ============================================
-echo 🎬 ЗАПУСК РЕКОМЕНДАЦІЙНОЇ СИСТЕМИ ФІЛЬМІВ
-echo ============================================
+cd /d "%~dp0"
+echo Запуск Ракурс...
+start "Ракурс API" cmd /k "cd backend && set PYTHONIOENCODING=utf-8 && .venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8000"
+start "Ракурс UI" cmd /k "cd frontend && npm run dev"
+timeout /t 6 /nobreak >nul
+start http://localhost:5173
 echo.
-
-echo 📦 Крок 1: Встановлення залежностей Backend...
-cd backend
-pip install -r requirements.txt
-if %errorlevel% neq 0 (
-    echo ❌ Помилка встановлення залежностей
-    pause
-    exit /b 1
-)
-
+echo   Сайт:      http://localhost:5173
+echo   API docs:  http://127.0.0.1:8000/docs
+echo   Демо:      demo@rakurs.app / demo2026
 echo.
-echo 🗄️  Крок 2: Ініціалізація бази даних...
-python init_db_simple.py
-if %errorlevel% neq 0 (
-    echo ❌ Помилка ініціалізації БД
-    pause
-    exit /b 1
-)
-
-echo.
-echo 🎬 Крок 3: Завантаження фільмів з TMDb...
-python import_movies_tmdb.py
-if %errorlevel% neq 0 (
-    echo ❌ Помилка завантаження фільмів
-    pause
-    exit /b 1
-)
-
-echo.
-echo ✅ Backend готовий!
-echo.
-echo 📝 Тепер запустіть Backend та Frontend:
-echo.
-echo Backend:  uvicorn app.main:app --reload
-echo Frontend: cd frontend ^&^& npm install ^&^& npm run dev
-echo.
-pause
+echo Щоб зупинити, закрийте вікна "Ракурс API" і "Ракурс UI".

@@ -1,39 +1,78 @@
-from datetime import datetime, timedelta
-from typing import Optional
-from jose import JWTError, jwt
-from passlib.context import CryptContext
-from .config import settings
+"""Паролі (bcrypt), JWT-токени, обмеження частоти запитів і захисні HTTP-заголовки (NFR-05, OWASP)."""
+import threading
+import time
+from collections import defaultdict, deque
+from collections.abc import Callable
+from datetime import datetime, timedelta, timezone
 
-pwd_context = CryptContext(schemes=["pbkdf2_sha256"], deprecated="auto")
+import bcrypt
+import jwt
 
+from app.core.config import settings
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Перевірка пароля"""
-    return pwd_context.verify(plain_password, hashed_password)
+# Хеш-заглушка: вхід з неіснуючим email триває стільки ж, тож наявність акаунта не видно за часом відповіді
+_DUMMY_HASH = bcrypt.hashpw(b"-", bcrypt.gensalt(rounds=12)).decode()
 
-
-def get_password_hash(password: str) -> str:
-    """Хешування пароля"""
-    return pwd_context.hash(password)
-
-
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
-    """Створення JWT токена"""
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
-    
-    to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
-    return encoded_jwt
+SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+}
 
 
-def decode_access_token(token: str) -> Optional[dict]:
-    """Декодування JWT токена"""
+def hash_password(password: str) -> str:
+    return bcrypt.hashpw(password.encode()[:72], bcrypt.gensalt(rounds=12)).decode()
+
+
+def verify_password(password: str, password_hash: str | None) -> bool:
+    matches = bcrypt.checkpw(password.encode()[:72], (password_hash or _DUMMY_HASH).encode())
+    return matches and password_hash is not None
+
+
+def create_access_token(user_id: int) -> str:
+    expire = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    return jwt.encode({"sub": str(user_id), "exp": expire}, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+
+
+def decode_access_token(token: str) -> int | None:
     try:
-        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
-        return payload
-    except JWTError:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.JWT_ALGORITHM])
+        return int(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError):
         return None
+
+
+class SlidingWindowLimiter:
+    """Обмеження кількості подій на ключ у ковзному вікні (пам'ять процесу, O(1) амортизовано)."""
+
+    MAX_KEYS = 10_000
+
+    def __init__(self, limit: int, window: float, clock: Callable[[], float] = time.monotonic):
+        self.limit, self.window, self._clock = limit, window, clock
+        self._events: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = threading.Lock()
+
+    def retry_after(self, key: str) -> int:
+        """0, якщо подію дозволено, інакше — скільки секунд чекати."""
+        with self._lock:
+            q = self._trimmed(key)
+            return 0 if len(q) < self.limit else max(1, int(q[0] + self.window - self._clock()))
+
+    def hit(self, key: str) -> None:
+        with self._lock:
+            if len(self._events) > self.MAX_KEYS:
+                for k in list(self._events):
+                    if not self._trimmed(k):
+                        del self._events[k]
+            self._trimmed(key).append(self._clock())
+
+    def reset(self, key: str) -> None:
+        with self._lock:
+            self._events.pop(key, None)
+
+    def _trimmed(self, key: str) -> deque[float]:
+        q, now = self._events[key], self._clock()
+        while q and q[0] <= now - self.window:
+            q.popleft()
+        return q

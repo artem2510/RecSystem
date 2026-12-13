@@ -1,39 +1,41 @@
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+"""Залежності FastAPI: поточний користувач за JWT, серіалізація numpy-результатів."""
+from fastapi import Depends, HTTPException
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.core.security import decode_access_token
-from app.models.user import User
+from app.models import ROLE_ADMIN, User
 
-security = HTTPBearer()
+bearer = HTTPBearer(auto_error=False)
 
 
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: Session = Depends(get_db)
-) -> User:
-    """Отримання поточного користувача з токена"""
-    token = credentials.credentials
-    payload = decode_access_token(token)
-    
-    if payload is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Невалідний токен"
-        )
-    
-    username = payload.get("sub")
-    if username is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Невалідний токен"
-        )
-    
-    user = db.query(User).filter(User.username == username).first()
+def optional_user(cred: HTTPAuthorizationCredentials | None = Depends(bearer),
+                  db: Session = Depends(get_db)) -> User | None:
+    uid = decode_access_token(cred.credentials) if cred else None
+    user = db.get(User, uid) if uid else None
+    return user if user and user.is_active and not user.is_community else None
+
+
+def current_user(user: User | None = Depends(optional_user)) -> User:
     if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Користувача не знайдено"
-        )
-    
+        raise HTTPException(401, "Потрібна авторизація")
     return user
+
+
+def require_admin(user: User = Depends(current_user)) -> User:
+    """RBAC: операція доступна лише ролі адміністратора."""
+    if user.role != ROLE_ADMIN:
+        raise HTTPException(403, "Недостатньо прав")
+    return user
+
+
+def to_plain(x):
+    """Перетворює numpy-типи на стандартні типи Python для серіалізації в JSON."""
+    if isinstance(x, dict):
+        return {k: to_plain(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [to_plain(v) for v in x]
+    if hasattr(x, "item"):
+        return x.item()
+    return x

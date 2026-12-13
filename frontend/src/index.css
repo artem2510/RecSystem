@@ -1,91 +1,84 @@
-/* stylelint-disable */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/fraunces";
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
   body {
-    @apply bg-gray-900 text-white font-sans;
+    @apply bg-ink-950 font-sans text-fog-100;
+    font-feature-settings: "cv11", "ss01";
+  }
+  ::selection {
+    @apply bg-gold-500/30 text-fog-100;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-gold-400/70 ring-offset-2 ring-offset-ink-950;
   }
 }
 
 @layer components {
-  /* Система кнопок */
-  .btn-primary {
-    @apply px-6 py-3 bg-primary-600 text-white rounded-lg font-semibold hover:bg-primary-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  .container-page {
+    @apply mx-auto w-full max-w-[1280px] px-5 sm:px-8;
   }
-
-  .btn-secondary {
-    @apply px-6 py-3 bg-gray-700 text-gray-300 rounded-lg font-medium hover:bg-gray-600 transition-colors border border-gray-600 disabled:opacity-50 disabled:cursor-not-allowed;
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.16em] text-fog-500;
   }
-
-  .btn-ghost {
-    @apply px-4 py-2 text-gray-400 hover:text-white hover:bg-gray-800 rounded-lg transition-colors;
+  .h-display {
+    @apply font-display font-medium tracking-tight text-fog-100;
+    font-variation-settings: "opsz" 96;
   }
-
-  .btn-sm {
-    @apply px-4 py-2 text-sm;
-  }
-
-  .btn-lg {
-    @apply px-8 py-4 text-lg;
-  }
-
-  /* Картки */
   .card {
-    @apply bg-gray-800 rounded-xl shadow-lg p-6 border border-gray-700;
+    @apply rounded-2xl border border-ink-700/70 bg-ink-900;
   }
-
-  /* Інпути */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-gold-400 text-ink-950 hover:bg-gold-300;
+  }
+  .btn-ghost {
+    @apply btn border border-ink-700 text-fog-100 hover:border-ink-600 hover:bg-ink-800;
+  }
+  .btn-quiet {
+    @apply btn px-3 text-fog-400 hover:bg-ink-800 hover:text-fog-100;
+  }
   .input {
-    @apply w-full px-4 py-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder-gray-400;
+    @apply w-full rounded-xl border border-ink-700 bg-ink-900 px-4 py-3 text-sm text-fog-100 placeholder:text-fog-500 transition-colors focus:border-gold-500/60 focus:outline-none;
   }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-ink-700 px-3 py-1.5 text-xs font-medium text-fog-300 transition-colors hover:border-ink-600 hover:text-fog-100;
+  }
+  .chip-active {
+    @apply border-gold-500/60 bg-gold-500/10 text-gold-300 hover:text-gold-300;
+  }
+  .skeleton {
+    @apply relative overflow-hidden bg-ink-800;
+  }
+  .skeleton::after {
+    content: "";
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.04] to-transparent;
+    animation: shimmer 1.4s infinite;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
 
-  .search-input {
-    @apply w-full pl-10 pr-4 py-3 bg-gray-800 text-white border border-gray-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent placeholder-gray-400;
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
   }
+}
 
-  /* Кастомний скролбар для випадаючого списку пошуку */
-  .custom-scrollbar {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(99, 102, 241, 0.5) rgba(31, 41, 55, 0.5);
-  }
-
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 8px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: rgba(31, 41, 55, 0.5);
-    border-radius: 4px;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: rgba(99, 102, 241, 0.5);
-    border-radius: 4px;
-    transition: background 0.2s;
-  }
-
-  .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: rgba(99, 102, 241, 0.7);
-  }
-
-  /* Spacing система */
-  .section-spacing {
-    @apply mb-12;
-  }
-
-  .card-spacing {
-    @apply mb-8;
-  }
-
-  .element-spacing {
-    @apply mb-6;
-  }
-
-  .small-spacing {
-    @apply mb-4;
-  }
+.recharts-tooltip-wrapper {
+  outline: none;
 }

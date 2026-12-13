@@ -1,0 +1,9 @@
+.venv
+.env
+**/__pycache__
+.coverage
+tests
+data/raw
+data/models
+data/cache
+data/*.db*

@@ -1,0 +1,50 @@
+# Запуск однією командою:  docker compose up --build
+# Перед першим запуском:   cp .env.example .env   (задайте SECRET_KEY та POSTGRES_PASSWORD)
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rakurs
+      POSTGRES_USER: rakurs
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD у файлі .env}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rakurs"]
+      interval: 5s
+      retries: 10
+
+  api:
+    build:
+      context: backend
+      args:
+        ML: ${ML:-1}
+    restart: unless-stopped
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql://rakurs:${POSTGRES_PASSWORD}@db:5432/rakurs
+      SECRET_KEY: ${SECRET_KEY:?задайте SECRET_KEY у файлі .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SBERT_ENABLED: ${SBERT_ENABLED:-true}
+    volumes:
+      - raw:/app/data/raw
+      - models:/app/data/models
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: frontend
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  db:
+  raw:
+  models:

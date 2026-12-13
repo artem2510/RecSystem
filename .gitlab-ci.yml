@@ -1,0 +1,87 @@
+# CI/CD для git.ztu.edu.ua (GitLab): перевірка якості → тести → збірка образів
+stages: [lint, test, build]
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+.python:
+  image: python:3.12-slim
+  variables:
+    PIP_CACHE_DIR: $CI_PROJECT_DIR/.cache/pip
+  cache:
+    key: pip
+    paths: [.cache/pip]
+  before_script:
+    - cd backend
+    - pip install -q -r requirements-dev.txt
+
+.node:
+  image: node:22-alpine
+  cache:
+    key: npm
+    paths: [.cache/npm]
+  before_script:
+    - cd frontend
+    - npm ci --cache ../.cache/npm
+
+lint:backend:
+  extends: .python
+  stage: lint
+  script:
+    - flake8
+    - pip-audit -r requirements.txt
+
+lint:frontend:
+  extends: .node
+  stage: lint
+  script:
+    - npm run lint
+    - npm run typecheck
+    - npm audit --omit=dev
+
+test:backend:
+  extends: .python
+  stage: test
+  script:
+    - python -m pipeline.download --no-model
+    - python -m pipeline.seed_db
+    - pytest --cov --cov-report=term --cov-report=xml --junitxml=report.xml
+  coverage: '/TOTAL.*\s(\d+%)/'
+  artifacts:
+    reports:
+      junit: backend/report.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: backend/coverage.xml
+
+test:e2e:
+  stage: test
+  image: mcr.microsoft.com/playwright:v1.66.0-noble
+  variables:
+    PYTHON: .venv/bin/python
+    PW_CHANNEL: chromium
+  script:
+    - apt-get update -qq && apt-get install -y -qq python3-venv
+    - cd backend && python3 -m venv .venv && .venv/bin/pip install -q -r requirements.txt
+    - .venv/bin/python -m pipeline.download --no-model && .venv/bin/python -m pipeline.seed_db
+    - cd ../frontend && npm ci && npm run e2e
+  artifacts:
+    when: on_failure
+    paths: [frontend/test-results]
+
+build:images:
+  stage: build
+  image: docker:27
+  services: ["docker:27-dind"]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - docker build -t "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA" backend
+    - docker build -t "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA" frontend
+    - docker push "$CI_REGISTRY_IMAGE/api:$CI_COMMIT_SHORT_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/web:$CI_COMMIT_SHORT_SHA"

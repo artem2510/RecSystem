@@ -1,189 +1,156 @@
-# Рекомендаційна система для фільмів
+# Ракурс — рекомендаційна система фільмів з аналізом емоційного контексту
 
-## Опис проєкту
+Вебзастосунок, що добирає фільми з урахуванням смаку користувача **і того, що йому хочеться саме зараз**. Гібридна модель поєднує
+колаборативну фільтрацію, аналіз описів моделлю Sentence-BERT, емоційну відповідність і пріор якості. Ваги складових залежать від того,
+скільки система знає про користувача, а кожна рекомендація має пояснення.
 
-Веб-орієнтована рекомендаційна система для фільмів з гібридними методами фільтрації (контентна + колаборативна), аналізом емоційного фону контенту та пояснювальними механізмами (Explainable AI).
+Магістерська робота: *«Розробка веборієнтованої рекомендаційної системи з використанням методів машинного навчання та аналізу
+емоційного контексту користувача»*, Державний університет «Житомирська політехніка».
 
-## Основні можливості
+## Можливості
 
-- 🔐 **Автентифікація та реєстрація користувачів**
-- 🎬 **Гібридна система рекомендацій** (контентна + колаборативна фільтрація)
-- 😊 **NLP-аналіз емоційних характеристик фільмів**
-- 💡 **Explainable AI** - пояснення кожної рекомендації
-- 📊 **Інтерактивний дашборд** з візуалізацією вподобань
-- 🔍 **Розширений пошук** за жанрами, ключовими словами та емоціями
-- 📈 **Статистика переглядів** та динаміка інтересів
+| Розділ | Що робить |
+|---|---|
+| **Підбірка** | персональні рекомендації, 8 намірів або опис настрою своїми словами, пояснення кожного вибору |
+| **Онбординг** | вибір жанрів і оцінювання інформативних фільмів для холодного старту |
+| **Каталог** | 2 264 фільми, пошук за назвою та змістом, фільтри за жанрами й емоціями |
+| **Профіль** | кіно-персона, емоційний відбиток, жанри, карта смаку, зміна ваг моделі |
+| **Premium** | тарифи, тестова оплата, керування підпискою |
+| **Акаунт** | експорт і видалення персональних даних |
+| **Адміністрування** | користувачі, модерація каталогу, перенавчання моделі, показники, журнал дій |
+| **Дослідження** | результати 10 експериментів, навантажувальні тести, пісочниця параметрів |
 
 ## Архітектура
 
-### Backend
-- **Framework**: FastAPI (Python)
-- **База даних**: PostgreSQL
-- **ORM**: SQLAlchemy
-- **Аутентифікація**: JWT tokens
-- **NLP**: spaCy, Transformers (HuggingFace)
-- **Explainable AI**: власні правила + SHAP
-
-### Frontend
-- **Framework**: React 18
-- **Styling**: TailwindCSS
-- **UI Components**: shadcn/ui
-- **Icons**: Lucide React
-- **Charts**: Recharts
-- **State Management**: React Context + Hooks
-- **HTTP Client**: Axios
-
-## Структура проєкту
-
 ```
-RecSystem/
-├── backend/
-│   ├── app/
-│   │   ├── api/              # API endpoints
-│   │   ├── core/             # Конфігурація, безпека
-│   │   ├── models/           # SQLAlchemy моделі
-│   │   ├── schemas/          # Pydantic схеми
-│   │   ├── services/         # Бізнес-логіка
-│   │   │   ├── auth.py
-│   │   │   ├── recommender.py
-│   │   │   ├── nlp_analyzer.py
-│   │   │   └── explainer.py
-│   │   └── main.py
-│   ├── requirements.txt
-│   └── .env
-├── frontend/
-│   ├── src/
-│   │   ├── components/
-│   │   ├── pages/
-│   │   ├── services/
-│   │   ├── hooks/
-│   │   └── App.jsx
-│   ├── package.json
-│   └── tailwind.config.js
-└── README.md
+Браузер ──► web (nginx, React) ──► api (FastAPI + моделі в пам'яті) ──► db (PostgreSQL)
+                                          ▲
+              пайплайн: MovieLens, TMDB ──┘ ознаки, каталог, результати експериментів
 ```
 
-## Встановлення та запуск
+* **Сервер:** Python 3.11+, FastAPI, SQLAlchemy 2, Alembic; PostgreSQL або SQLite.
+* **ML:** власні реалізації iALS, Biased MF, TF-IDF, softmax-регресії, k-means++, PCA, MMR і метрик на NumPy/SciPy; Sentence-BERT через PyTorch.
+* **Клієнт:** React 18, TypeScript, Vite, Tailwind CSS, TanStack Query, Recharts.
 
-### 🚀 Швидкий старт (SQLite, без PostgreSQL)
+Діаграми C4, послідовності та ER — у [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-**Backend:**
+## Запуск
+
+### Docker
+
+```bash
+cp .env.example .env          # задайте SECRET_KEY, POSTGRES_PASSWORD, ADMIN_EMAIL, ADMIN_PASSWORD
+docker compose up --build     # http://localhost:8080
+```
+
+Перший запуск завантажує дані та мовну модель і триває кілька хвилин. Полегшений варіант без PyTorch: `ML=0`, `SBERT_ENABLED=false` у `.env`.
+
+### Windows без Docker
+
+```bat
+setup.bat     :: один раз: середовище, залежності, дані, база
+start.bat     :: API та сайт, відкриває браузер
+```
+
+### Вручну
+
 ```bash
 cd backend
-pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt -r requirements-ml.txt
+cp .env.example .env
+python -m pipeline.download && python -m pipeline.seed_db
+uvicorn app.main:app --port 8000
 
-# Створити користувачів
-python init_db_simple.py
-
-# Завантажити 100 реальних фільмів з TMDb
-python import_movies_tmdb.py
-
-# Запустити сервер
-uvicorn app.main:app --reload
+cd ../frontend
+npm install && npm run dev                            # http://localhost:5173
 ```
 
-**Frontend (в новому терміналі):**
+| Адреса | Призначення |
+|---|---|
+| http://localhost:5173 | сайт |
+| http://127.0.0.1:8000/docs | документація API |
+
+**Облікові записи.** Демо: `demo@rakurs.app` / `demo2026`, історія синтетична. Адміністратор створюється під час запуску зі змінних `ADMIN_EMAIL` та
+`ADMIN_PASSWORD` у `backend/.env`. Оплата працює лише в тестовому режимі.
+
+Міграції схеми застосовуються під час запуску сервера. Нова міграція: `alembic revision --autogenerate -m "опис"`.
+
+> **Windows Smart App Control** може блокувати непідписані бінарні модулі. Тому проєкт не використовує pandas і scikit-learn, а `setup.bat` встановлює
+> SQLAlchemy без C-розширень.
+
+## Результати
+
+MovieLens latest-small: 610 користувачів, 81 020 оцінок; параметри обрано на валідаційній частині.
+
+| Метод | Precision@10 | Recall@10 | NDCG@10 | NDCG@10 за 1 оцінки |
+|---|---|---|---|---|
+| Популярність | 0,106 | 0,104 | 0,134 | **0,289** |
+| iALS | **0,209** | **0,255** | **0,269** | 0,183 |
+| Гібрид, сталі ваги 0,45/0,35 | 0,131 | 0,139 | 0,166 | 0,151 |
+| **Гібрид, адаптивні ваги** | 0,208 | 0,250 | 0,262 | 0,280 |
+
+Адаптивні ваги на 58 % кращі за сталі. Для користувачів з історією гібрид не відрізняється від iALS статистично значуще, а з однією
+оцінкою кращий за нього на 53 %. Останній стовпець виміряно в окремому сценарії холодного старту, тому його не слід порівнювати з попереднім.
+
+Під навантаженням 20 користувачів p95 становить 29 мс; один процес витримує близько 95 запитів/с.
+
+## Розробка
+
 ```bash
+cd backend
+flake8 && python -m pytest --cov          # 119 тестів, покриття 95 %
+python -m tests.load.run                  # Load, Stress, Spike
+python -m pipeline.evaluate               # усі експерименти, ~2 хв
+
 cd frontend
-npm install
-npm run dev
+npm run lint && npm run typecheck && npm run build
+npm run e2e                               # 6 сценаріїв у браузері
 ```
 
-📖 **Детальна інструкція**: Дивіться [QUICK_START.md](QUICK_START.md)
+| Крок пайплайну | Команда | Результат |
+|---|---|---|
+| 0 | `python -m pipeline.download` | MovieLens, модель SBERT |
+| 1 | `python -m pipeline.fetch_tmdb` | метадані (потрібен `TMDB_API_KEY`) |
+| 2 | `python -m pipeline.build_features` | ембединги, емоційні профілі, карта |
+| 3 | `python -m pipeline.seed_db --reset` | база даних; **видаляє наявну** |
+| 4 | `python -m pipeline.evaluate` | `data/artifacts/evaluation.json` |
 
-### 🐘 Запуск з PostgreSQL
+Результати кроків 1, 2 і 4 вже є в репозиторії, тому для запуску досить кроків 0 і 3 (без `--reset`).
 
-```bash
-cd backend
-python -m venv venv
-venv\Scripts\activate  # Windows
-pip install -r requirements.txt
+## Структура
 
-# Створити .env з PostgreSQL
-DATABASE_URL=postgresql://user:password@localhost/movie_recommender
-
-python init_db.py
-uvicorn app.main:app --reload
+```
+backend/
+  app/
+    api/          маршрути REST
+    core/         конфігурація, БД, безпека, проміжні обробники
+    ml/           моделі; без залежності від БД та HTTP
+    services/     рушій рекомендацій, аналітика, підписки
+    models.py     схема БД
+  migrations/     міграції Alembic
+  pipeline/       збір даних, ознаки, експерименти
+  tests/          модульні, інтеграційні та навантажувальні тести
+frontend/
+  src/            api, components, hooks, lib, pages
+  e2e/            сценарії Playwright
+docs/
 ```
 
-## Змінні середовища
+## Документація
 
-**За замовчуванням використовується SQLite** - не потрібно створювати `.env`
+| Файл | Зміст |
+|---|---|
+| [SRS.md](docs/SRS.md) | технічне завдання, вимоги та їх перевірка |
+| [METHODOLOGY.md](docs/METHODOLOGY.md) | математична модель, алгоритм, експерименти |
+| [ARCHITECTURE.md](docs/ARCHITECTURE.md) | C4, UML, ER, масштабування |
+| [QUALITY.md](docs/QUALITY.md) | тестування, навантаження, ISO/IEC 25010 |
+| [MONETIZATION.md](docs/MONETIZATION.md) | бізнес-модель і юридичні умови |
+| [REFERENCES.md](docs/REFERENCES.md) | джерела |
+| [THESIS.md](docs/THESIS.md) | відповідність методичним рекомендаціям, науковий апарат, план записки |
+| [openapi.json](docs/openapi.json) | контракт API |
 
-Для PostgreSQL створіть `.env` у папці `backend/`:
+## Дані та ліцензії
 
-```env
-DATABASE_URL=postgresql://user:password@localhost/movie_recommender
-SECRET_KEY=your-secret-key-here
-ALGORITHM=HS256
-ACCESS_TOKEN_EXPIRE_MINUTES=30
-```
-
-## 🎬 Джерело даних фільмів
-
-Фільми завантажуються з **TMDb API (The Movie Database)**:
-- ✅ 100+ реальних фільмів
-- ✅ Постери високої якості
-- ✅ Описи українською
-- ✅ Рейтинги та жанри
-- ✅ Безкоштовно
-
-## API Endpoints
-
-### Автентифікація
-- `POST /api/auth/register` - Реєстрація
-- `POST /api/auth/login` - Вхід
-- `GET /api/auth/me` - Поточний користувач
-
-### Фільми
-- `GET /api/movies` - Список фільмів
-- `GET /api/movies/{id}` - Деталі фільму
-- `POST /api/movies/{id}/rate` - Оцінити фільм
-
-### Рекомендації
-- `GET /api/recommendations` - Персоналізовані рекомендації
-- `GET /api/recommendations/explain/{movie_id}` - Пояснення рекомендації
-
-### Пошук
-- `GET /api/search?q={query}&emotion={emotion}` - Пошук фільмів
-
-### Дашборд
-- `GET /api/dashboard/stats` - Статистика користувача
-- `GET /api/dashboard/preferences` - Аналіз вподобань
-
-## Технічні деталі
-
-### Гібридна рекомендаційна система
-
-1. **Контентна фільтрація**:
-   - TF-IDF векторизація описів фільмів
-   - Косинусна подібність між фільмами
-   - Аналіз жанрів та ключових слів
-
-2. **Колаборативна фільтрація**:
-   - User-based collaborative filtering
-   - Матриця схожості користувачів
-   - Прогнозування оцінок
-
-3. **Гібридний підхід**:
-   - Зважене комбінування результатів
-   - Адаптивні ваги на основі доступних даних
-
-### NLP та емоційний аналіз
-
-- Використання трансформерів для визначення емоційного тону
-- Класифікація емоцій: оптимістичний, драматичний, напружений, романтичний, жахливий
-- Векторне представлення текстових описів
-
-### Explainable AI
-
-Кожна рекомендація супроводжується поясненням:
-- **Схожість за жанрами**: % співпадіння жанрів
-- **Популярність серед схожих користувачів**: кількість переглядів
-- **Емоційна відповідність**: схожість емоційних характеристик
-- **Оцінки**: середній рейтинг від схожих користувачів
-
-## Ліцензія
-
-MIT License
-
+* MovieLens: F. M. Harper, J. A. Konstan. *The MovieLens Datasets: History and Context.* ACM TiiS, 2015. Комерційне використання потребує дозволу GroupLens.
+* Метадані та постери: The Movie Database (TMDB). Цей продукт використовує TMDB API, але не схвалений і не сертифікований TMDB.
