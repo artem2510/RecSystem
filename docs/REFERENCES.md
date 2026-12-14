@@ -6,7 +6,7 @@
 **Перед тим як посилатися на джерело, відкрийте його і прочитайте**: у записці посилання має підтверджувати конкретне
 твердження. Непотрібні позиції вилучіть, решту перенумеруйте за порядком появи в тексті.
 
-Вимоги методички та стан списку: понад 30 джерел — 51; понад 15 наукових — 43; праці, старші за 2021 рік, — 5 з 51 (≤ 10 %).
+Вимоги методички та стан списку: понад 30 джерел — 52; понад 15 наукових — 43; праці, старші за 2021 рік, — 5 з 52 (≤ 10 %).
 
 
 ## Емоції, контекст і наміри
@@ -89,6 +89,9 @@
 49. Paid subscriptions. *Letterboxd*. URL: https://letterboxd.com/about/pro/ (дата звернення: 12.12.2026).
 50. Taste: Movie & TV Suggestions. *App Store*. URL: https://apps.apple.com/us/app/id1361180197 (дата звернення: 12.12.2026).
 51. Інтернет-еквайринг: порівняння тарифів. *monobank*. URL: https://monobank.ua/compare/internet-acquiring (дата звернення: 12.12.2026).
+52. Temoshok D., Fenton J. L., Choong Y.-Y., Lefkovitz N., Regenscheid A., Galluzzo R., Richer J. P. Digital Identity Guidelines: Authentication and Authenticator Management : NIST Special Publication 800-63B-4. Gaithersburg : National Institute of Standards and Technology, 2025. https://doi.org/10.6028/NIST.SP.800-63B-4.
+
+Позиція 28 — стаття в режимі раннього доступу: станом на 14.12.2026 Crossref не містить ні тому, ні номера випуску, лише номер статті 3820245. Якщо видавець згодом призначить том, звірте його за DOI (https://api.crossref.org/works/10.1145/3820245).
 
 Позицію 47 відкрийте самостійно й поставте дату: автоматично перевірити сторінку не вдалося. Документацію
 інструментів (FastAPI, PostgreSQL, React, OWASP Top 10) додавайте лише там, де на неї справді посилається текст.

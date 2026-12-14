@@ -64,10 +64,10 @@ export function LoginPage() {
       </form>
       <button
         type="button"
-        onClick={() => { setEmail("demo@rakurs.app"); setPassword("demo2026"); }}
+        onClick={() => { setEmail("demo@rakurs.app"); setPassword("kino-vechir-2026"); }}
         className="mt-4 w-full rounded-xl border border-dashed border-ink-700 px-4 py-3 text-left text-xs text-fog-400 transition-colors hover:border-ink-600 hover:text-fog-300"
       >
-        Демо-акаунт з історією переглядів: <span className="text-fog-100">demo@rakurs.app</span> / <span className="text-fog-100">demo2026</span>
+        Демо-акаунт з історією переглядів: <span className="text-fog-100">demo@rakurs.app</span> / <span className="text-fog-100">kino-vechir-2026</span>
       </button>
     </AuthShell>
   );
@@ -104,7 +104,7 @@ export function RegisterPage() {
       <form onSubmit={submit} className="space-y-4">
         <Field label="Ім'я" required maxLength={80} value={form.name} onChange={set("name")} />
         <Field label="Email" type="email" autoComplete="email" required value={form.email} onChange={set("email")} />
-        <Field label="Пароль (мінімум 8 символів)" type="password" autoComplete="new-password" required minLength={8} maxLength={72} value={form.password} onChange={set("password")} />
+        <Field label="Пароль (щонайменше 15 символів, можна фразу)" type="password" autoComplete="new-password" required minLength={15} maxLength={128} value={form.password} onChange={set("password")} />
         {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{error}</div>}
         <button className="btn-primary w-full py-3" disabled={busy}>{busy && <Spinner />}Продовжити</button>
       </form>

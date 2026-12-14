@@ -51,7 +51,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     try {
       const body = await res.json();
       if (typeof body.detail === "string") message = body.detail;
-      else if (Array.isArray(body.detail)) message = "Перевірте правильність введених даних";
+      else if (Array.isArray(body.detail)) {
+        // Помилки перевірки з поясненням від сервера (наприклад, вимоги до пароля) показуються як є
+        const own = body.detail.find((d: { type?: string; msg?: string }) => d.type === "value_error")?.msg;
+        message = own ? own.replace(/^Value error, /, "") : "Перевірте правильність введених даних";
+      }
     } catch {
       /* відповідь без тіла */
     }

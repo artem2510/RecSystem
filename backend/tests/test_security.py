@@ -47,6 +47,22 @@ def test_limiter_reset_and_memory_bound():
     assert set(limiter._events) == {"fresh"}  # прострочені ключі прибрано
 
 
+def test_long_passphrase_is_not_truncated():
+    """bcrypt враховує лише 72 байти; завдяки попередньому SHA-256 різниця після них теж має значення."""
+    from app.core.security import hash_password, verify_password
+    phrase = "дуже довга парольна фраза українською мовою " * 3
+    h = hash_password(phrase)
+    assert verify_password(phrase, h) and not verify_password(phrase[:-1], h)
+
+
+def test_legacy_hashes_still_verify():
+    import bcrypt
+
+    from app.core.security import verify_password
+    legacy = bcrypt.hashpw(b"old-password", bcrypt.gensalt(rounds=4)).decode()
+    assert verify_password("old-password", legacy) and not verify_password("other", legacy)
+
+
 def test_password_hash_roundtrip():
     h = security.hash_password("пароль-123")
     assert h != "пароль-123"
@@ -84,8 +100,13 @@ def test_login_is_throttled(client, new_user):
 def test_security_headers_and_weak_password(client):
     headers = client.get("/health").headers
     assert headers["X-Content-Type-Options"] == "nosniff" and headers["X-Frame-Options"] == "DENY"
-    weak = client.post(f"{API}/auth/register", json={"email": "w@example.com", "password": "123", "display_name": "W"})
-    assert weak.status_code == 422
+
+    def register(password, email="w@example.com", name="W"):
+        return client.post(f"{API}/auth/register", json={"email": email, "password": password, "display_name": name})
+    for weak in ("123", "short-pass-14c", "123456789012345", "aaaaaaaaaaaaaaaa", "мій ракурс на вечір"):
+        assert register(weak).status_code == 422, weak
+    r = register("ivan.petrenko-the-best", email="ivan.petrenko@example.com")
+    assert r.status_code == 422 and "email" in r.json()["detail"][0]["msg"]
 
 
 def test_export_and_delete_account(client, new_user):

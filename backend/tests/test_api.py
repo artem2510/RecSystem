@@ -11,13 +11,13 @@ def test_health(client):
 
 
 def test_register_login_and_me(client):
-    email = f"t{uuid.uuid4().hex[:8]}@example.com"
-    r = client.post(f"{API}/auth/register", json={"email": email, "password": "secret123", "display_name": "Тест"})
+    email, pw = f"t{uuid.uuid4().hex[:8]}@example.com", "tykhyi-vechir-u-kino"
+    r = client.post(f"{API}/auth/register", json={"email": email, "password": pw, "display_name": "Тест"})
     assert r.status_code == 201, r.text
     assert r.json()["user"]["onboarding_completed"] is False
-    dup = client.post(f"{API}/auth/register", json={"email": email, "password": "secret123", "display_name": "Т"})
+    dup = client.post(f"{API}/auth/register", json={"email": email, "password": pw, "display_name": "Т"})
     assert dup.status_code == 409
-    tok = client.post(f"{API}/auth/login", json={"email": email, "password": "secret123"}).json()["access_token"]
+    tok = client.post(f"{API}/auth/login", json={"email": email, "password": pw}).json()["access_token"]
     me = client.get(f"{API}/auth/me", headers={"Authorization": f"Bearer {tok}"}).json()
     assert me["email"] == email
 

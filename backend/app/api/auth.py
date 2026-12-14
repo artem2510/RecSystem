@@ -1,6 +1,6 @@
 """FR-01: реєстрація, вхід, профіль; FR-12: експорт і видалення власних даних."""
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, model_validator
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_user
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.security import SlidingWindowLimiter, create_access_token, hash_password, verify_password
+from app.core.security import (PASSWORD_MAX_LENGTH, SlidingWindowLimiter, create_access_token, hash_password,
+                               password_problem, verify_password)
 from app.models import (ROLE_ADMIN, HiddenMovie, InteractionEvent, Payment, Rating, RecommendationLog, User,
                         UserPreference, WatchlistItem)
 from app.services.billing import entitlements
@@ -21,17 +22,24 @@ registrations = SlidingWindowLimiter(settings.REGISTER_MAX_PER_WINDOW, settings.
 
 class RegisterIn(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=8, max_length=72)
+    password: str = Field(max_length=PASSWORD_MAX_LENGTH)
     display_name: str = Field(min_length=1, max_length=80)
+
+    @model_validator(mode="after")
+    def _strong_password(self) -> "RegisterIn":
+        problem = password_problem(self.password, self.email, self.display_name)
+        if problem:
+            raise ValueError(problem)
+        return self
 
 
 class LoginIn(BaseModel):
     email: EmailStr
-    password: str = Field(max_length=128)
+    password: str = Field(max_length=PASSWORD_MAX_LENGTH)
 
 
 class DeleteIn(BaseModel):
-    password: str = Field(max_length=128)
+    password: str = Field(max_length=PASSWORD_MAX_LENGTH)
 
 
 def user_out(db: Session, user: User) -> dict:

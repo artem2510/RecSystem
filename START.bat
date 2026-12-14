@@ -9,6 +9,6 @@ start http://localhost:5173
 echo.
 echo   Сайт:      http://localhost:5173
 echo   API docs:  http://127.0.0.1:8000/docs
-echo   Демо:      demo@rakurs.app / demo2026
+echo   Демо:      demo@rakurs.app / kino-vechir-2026
 echo.
 echo Щоб зупинити, закрийте вікна "Ракурс API" і "Ракурс UI".

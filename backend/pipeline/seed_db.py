@@ -27,7 +27,7 @@ from app.models import (EmotionTag, Genre, InteractionEvent, Movie, MovieEmotion
 from pipeline.paths import ARTIFACTS_DIR, RAW_DIR
 
 DEMO_EMAIL = "demo@rakurs.app"
-DEMO_PASSWORD = "demo2026"
+DEMO_PASSWORD = "kino-vechir-2026"
 
 
 def seed_catalog(db) -> list[dict]:

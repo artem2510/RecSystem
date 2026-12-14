@@ -20,7 +20,7 @@ sys.path.insert(0, str(BACKEND))
 
 API = "/api/v1"
 ADMIN_EMAIL, ADMIN_PASSWORD = "admin-test@rakurs.app", secrets.token_urlsafe(16)
-PASSWORD = "test-password-1"
+PASSWORD = "sinii-kit-na-dakhu-1"
 
 _tmp = Path(tempfile.mkdtemp(prefix="rakurs-test-"))
 _src = BACKEND / "data" / "rakurs.db"
@@ -59,7 +59,7 @@ def _login(client, email: str, password: str) -> dict:
 
 @pytest.fixture(scope="session")
 def demo_headers(client):
-    return _login(client, "demo@rakurs.app", "demo2026")
+    return _login(client, "demo@rakurs.app", "kino-vechir-2026")
 
 
 @pytest.fixture(scope="session")

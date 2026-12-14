@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const PASSWORD = "e2e-password-1";
+const PASSWORD = "zelenyi-kit-na-dakhu";
 
 async function register(page: Page) {
   const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
@@ -35,7 +35,7 @@ test("гість бачить каталог, але не персональну
 });
 
 test("намір змінює підбірку, а рекомендація має пояснення", async ({ page }) => {
-  await login(page, "demo@rakurs.app", "demo2026");
+  await login(page, "demo@rakurs.app", "kino-vechir-2026");
   await expect(page.getByRole("heading", { name: "Ваша персональна підбірка" })).toBeVisible();
   await page.getByRole("button", { name: "Романтичний вечір" }).click();
   await expect(page.getByRole("heading", { name: /Для настрою «Романтичний вечір»/ })).toBeVisible();
@@ -84,7 +84,7 @@ test("видалення акаунта потребує пароля", async ({
 });
 
 test("адміністратор знімає фільм з публікації, звичайний користувач не має доступу", async ({ page }) => {
-  await login(page, "demo@rakurs.app", "demo2026");
+  await login(page, "demo@rakurs.app", "kino-vechir-2026");
   await page.goto("/admin");
   await expect(page.getByText("Недостатньо прав")).toBeVisible();
   await page.getByTitle("Вийти").click();

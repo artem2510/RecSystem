@@ -2224,8 +2224,7 @@
      },
      "password": {
       "type": "string",
-      "maxLength": 72,
-      "minLength": 8,
+      "maxLength": 128,
       "title": "Password"
      },
      "display_name": {
