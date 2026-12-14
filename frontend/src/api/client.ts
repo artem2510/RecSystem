@@ -30,6 +30,7 @@ const BASE = "/api/v1";
 const TOKEN_KEY = "rakurs.token";
 
 export const tokenStore = {
+  key: TOKEN_KEY,
   get: () => localStorage.getItem(TOKEN_KEY),
   set: (t: string) => localStorage.setItem(TOKEN_KEY, t),
   clear: () => localStorage.removeItem(TOKEN_KEY),

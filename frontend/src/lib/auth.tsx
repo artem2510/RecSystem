@@ -33,6 +33,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh().finally(() => setLoading(false));
   }, [refresh]);
 
+  // Вхід або вихід в іншій вкладці змінює спільний токен: ця вкладка одразу показує актуальний акаунт
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== null && e.key !== tokenStore.key) return;
+      qc.clear();
+      if (tokenStore.get()) refresh();
+      else setUser(null);
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [qc, refresh]);
+
   const accept = (token: string, u: User) => {
     tokenStore.set(token);
     qc.clear();
