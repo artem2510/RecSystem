@@ -583,6 +583,18 @@
       }
      },
      {
+      "name": "discovery",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "description": "Режим «Відкриття»: маловідомі фільми під ваш смак (Premium)",
+       "default": false,
+       "title": "Discovery"
+      },
+      "description": "Режим «Відкриття»: маловідомі фільми під ваш смак (Premium)"
+     },
+     {
       "name": "alpha",
       "in": "query",
       "required": false,
@@ -1459,6 +1471,31 @@
     ]
    }
   },
+  "/api/v1/me/subscription/trial": {
+   "post": {
+    "tags": [
+     "Підписка"
+    ],
+    "summary": "Trial",
+    "description": "Пробний Premium на сім днів: один раз, без оплати й автопродовження.",
+    "operationId": "trial_api_v1_me_subscription_trial_post",
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
   "/api/v1/me/subscription/cancel": {
    "post": {
     "tags": [
@@ -1614,6 +1651,160 @@
       }
      }
     }
+   }
+  },
+  "/api/v1/me/taste-code": {
+   "get": {
+    "tags": [
+     "Разом"
+    ],
+    "summary": "Get Code",
+    "operationId": "get_code_api_v1_me_taste_code_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "post": {
+    "tags": [
+     "Разом"
+    ],
+    "summary": "New Code",
+    "description": "Створює новий код; попередній перестає діяти.",
+    "operationId": "new_code_api_v1_me_taste_code_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   },
+   "delete": {
+    "tags": [
+     "Разом"
+    ],
+    "summary": "Delete Code",
+    "operationId": "delete_code_api_v1_me_taste_code_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
+   }
+  },
+  "/api/v1/together/members/{code}": {
+   "get": {
+    "tags": [
+     "Разом"
+    ],
+    "summary": "Member",
+    "description": "Перевірка коду перед додаванням до компанії: показує лише ім'я.",
+    "operationId": "member_api_v1_together_members__code__get",
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Code"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/together/recommendations": {
+   "post": {
+    "tags": [
+     "Разом"
+    ],
+    "summary": "Together",
+    "operationId": "together_api_v1_together_recommendations_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TogetherIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ]
    }
   },
   "/api/v1/admin/overview": {
@@ -2241,6 +2432,42 @@
      "display_name"
     ],
     "title": "RegisterIn"
+   },
+   "TogetherIn": {
+    "properties": {
+     "codes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Codes"
+     },
+     "context": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Context"
+     },
+     "limit": {
+      "type": "integer",
+      "maximum": 24.0,
+      "minimum": 1.0,
+      "title": "Limit",
+      "default": 12
+     }
+    },
+    "type": "object",
+    "required": [
+     "codes"
+    ],
+    "title": "TogetherIn"
    },
    "UserPatch": {
     "properties": {

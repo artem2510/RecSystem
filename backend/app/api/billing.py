@@ -38,6 +38,7 @@ def plans():
     return {"free": asdict(billing.FREE), "premium": asdict(billing.PREMIUM),
             "plans": [{"code": p.code, "name": p.name, "price": p.price / 100, "currency": "UAH", "days": p.days}
                       for p in billing.PLANS.values()],
+            "trial_days": billing.TRIAL.days, "group_max_members": billing.GROUP_MAX_FRIENDS + 1,
             "available": settings.PAYMENT_PROVIDER != "none", "sandbox": settings.PAYMENT_PROVIDER == "sandbox"}
 
 
@@ -46,9 +47,11 @@ def my_subscription(user: User = Depends(current_user), db: Session = Depends(ge
     ent, sub = billing.entitlements(db, user), billing.active_subscription(db, user)
     payments = db.scalars(select(Payment).where(Payment.user_id == user.id).order_by(Payment.created_at.desc())).all()
     return {"entitlements": asdict(ent), "mood_queries_used": len(billing.mood_queries_today(db, user)),
-            "subscription": {"plan_code": sub.plan_code, "plan_name": billing.PLANS[sub.plan_code].name,
+            "subscription": {"plan_code": sub.plan_code, "plan_name": billing.plan_name(sub.plan_code),
+                             "trial": sub.plan_code == billing.TRIAL.code,
                              "current_period_end": sub.current_period_end.isoformat(),
                              "auto_renew": sub.auto_renew} if sub else None,
+            "trial_available": billing.trial_available(db, user),
             "payments": [_payment_out(p) for p in payments]}
 
 
@@ -56,6 +59,13 @@ def my_subscription(user: User = Depends(current_user), db: Session = Depends(ge
 def checkout(body: CheckoutIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
     payment, url = billing.create_payment(db, user, body.plan_code)
     return {"payment": _payment_out(payment), "checkout_url": url}
+
+
+@router.post("/me/subscription/trial", status_code=201)
+def trial(user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Пробний Premium на сім днів: один раз, без оплати й автопродовження."""
+    sub = billing.start_trial(db, user)
+    return {"plan_code": sub.plan_code, "current_period_end": sub.current_period_end.isoformat()}
 
 
 @router.post("/me/subscription/cancel")

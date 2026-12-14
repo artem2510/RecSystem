@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client";
+import { TasteCodeCard, TrialButton } from "../components/Premium";
 import { ErrorState, Skeleton } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { date, hryvnia } from "../lib/format";
@@ -20,6 +21,7 @@ export default function AccountPage() {
       {sub.error && <div className="mt-10"><ErrorState error={sub.error} /></div>}
       {sub.isLoading && <Skeleton className="mt-10 h-48" />}
       {sub.data && <SubscriptionCard />}
+      <div className="mt-6"><TasteCodeCard /></div>
       <PersonalData />
     </div>
   );
@@ -42,14 +44,15 @@ function SubscriptionCard() {
           <h2 className="h-display mt-2 text-2xl">{e.premium ? s?.plan_name ?? "Premium" : "Базовий"}</h2>
           {s && (
             <p className="mt-2 text-sm text-fog-400">
-              {s.auto_renew ? "Наступне продовження" : "Доступ діє до"} {date(s.current_period_end)}
+              {s.trial ? "Пробний період діє до" : s.auto_renew ? "Наступне продовження" : "Доступ діє до"} {date(s.current_period_end)}
             </p>
           )}
           {!e.premium && e.mood_queries_per_day !== null && (
             <p className="mt-2 text-sm text-fog-400">Описів настрою сьогодні: {data.mood_queries_used} з {e.mood_queries_per_day}</p>
           )}
         </div>
-        {!e.premium && <Link to="/premium" className="btn-primary">Перейти на Premium</Link>}
+        {!e.premium && <TrialButton label="Перейти на Premium" />}
+        {s?.trial && <Link to="/premium" className="btn-primary">Оформити Premium</Link>}
         {s?.auto_renew && (
           <button className="btn-ghost" disabled={cancel.isPending} onClick={() => cancel.mutate()}>Вимкнути автопродовження</button>
         )}

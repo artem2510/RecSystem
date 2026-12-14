@@ -8,6 +8,7 @@ import type {
   AuthResponse,
   ContextDetection,
   Evaluation,
+  GroupResponse,
   LoadTest,
   ModelInfo,
   MovieCard,
@@ -79,6 +80,7 @@ export interface RecParams {
   context?: string | null;
   query?: string | null;
   diversity?: number | null;
+  discovery?: boolean;
   alpha?: number;
   gamma?: number;
   delta?: number;
@@ -131,6 +133,13 @@ export const api = {
   subscription: () => request<SubscriptionState>("/me/subscription"),
   checkout: (plan_code: string) =>
     request<{ payment: Payment; checkout_url: string }>("/me/subscription/checkout", { method: "POST", body: json({ plan_code }) }),
+  startTrial: () => request<{ plan_code: string; current_period_end: string }>("/me/subscription/trial", { method: "POST" }),
+  tasteCode: () => request<{ code: string | null }>("/me/taste-code"),
+  newTasteCode: () => request<{ code: string }>("/me/taste-code", { method: "POST" }),
+  deleteTasteCode: () => request<void>("/me/taste-code", { method: "DELETE" }),
+  groupMember: (code: string) => request<{ code: string; display_name: string }>(`/together/members/${encodeURIComponent(code)}`),
+  together: (body: { codes: string[]; context: string | null; limit?: number }) =>
+    request<GroupResponse>("/together/recommendations", { method: "POST", body: json(body) }),
   cancelSubscription: () => request("/me/subscription/cancel", { method: "POST" }),
   payment: (id: string) => request<Payment>(`/me/payments/${id}`),
   confirmSandboxPayment: (id: string) => request<Payment>(`/me/payments/${id}/sandbox-confirm`, { method: "POST" }),

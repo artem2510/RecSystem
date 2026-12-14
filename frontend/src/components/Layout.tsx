@@ -23,6 +23,7 @@ type NavItem = { to: string; label: string; show: (u: User | null) => boolean };
 const NAV: NavItem[] = [
   { to: "/discover", label: "Підбірка", show: Boolean },
   { to: "/catalog", label: "Каталог", show: () => true },
+  { to: "/together", label: "Разом", show: Boolean },
   { to: "/profile", label: "Мій профіль", show: Boolean },
   { to: "/lab", label: "Дослідження", show: () => true },
   { to: "/premium", label: "Premium", show: (u) => !u?.premium },

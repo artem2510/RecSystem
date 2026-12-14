@@ -180,3 +180,31 @@ def mmr_rerank(candidates: np.ndarray, scores: np.ndarray, item_vecs: np.ndarray
         selected.append(int(pool[j]))
         max_sim = np.maximum(max_sim, S[j])
     return selected
+
+
+# ---------------------------------------------------------------- Premium: «Відкриття» та «Разом»
+
+def discovery_adjust(score: np.ndarray, count: np.ndarray, quantile: float = 0.75,
+                     penalty: float = 0.5) -> tuple[np.ndarray, np.ndarray]:
+    """Режим «Відкриття» — протидія упередженню популярності.
+
+    Повертає (score′, popular): popular — найпопулярніша частина каталогу (кількість оцінок
+    вища за квантиль ``quantile`` серед оцінених фільмів), яку слід виключити;
+    score′ = score − penalty · σ(score) · z(log(1 + count)) — штраф решті за популярність."""
+    rated = count[count > 0]
+    threshold = np.quantile(rated, quantile) if len(rated) else np.inf
+    pop = np.log1p(count)
+    pop_z = (pop - pop.mean()) / (pop.std() or 1.0)
+    return score - penalty * score.std() * pop_z, count > threshold
+
+
+def zscore(x: np.ndarray) -> np.ndarray:
+    return (x - x.mean()) / (x.std() or 1.0)
+
+
+def group_aggregate(Z: np.ndarray, misery_weight: float = 0.5) -> np.ndarray:
+    """Агрегація для групи (рядки Z — z-оцінки каталогу для кожного учасника).
+
+    (1 − w)·mean + w·min: w = 0 — середнє (average), w = 1 — «найменш задоволений»
+    (least misery), проміжні значення — «середнє без нещасних»."""
+    return (1 - misery_weight) * Z.mean(0) + misery_weight * Z.min(0)

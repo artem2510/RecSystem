@@ -74,3 +74,5 @@
 | Пул кандидатів MMR | 6·K | `ml/hybrid.py`, `mmr_rerank` |
 | Неявні сигнали в профілі | список +0,5; «не цікавить» −1; перегляд до +0,3 | `services/engine.py` |
 | Перенавчання | кожні 25 нових оцінок | `core/config.py` |
+| «Відкриття»: межа популярності та штраф | 75-й процентиль кількості оцінок; 0,5·σ | `services/engine.py` (оцінка — E11, [PREMIUM_EVAL.md](PREMIUM_EVAL.md)) |
+| «Разом»: частка найменш задоволеного w | 0,5 | `services/engine.py` (оцінка — E12, [PREMIUM_EVAL.md](PREMIUM_EVAL.md)) |

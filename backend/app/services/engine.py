@@ -39,6 +39,12 @@ WATCHLIST_WEIGHT, HIDDEN_WEIGHT, DWELL_WEIGHT = 0.5, -1.0, 0.3
 DWELL_FULL_SECONDS = 120.0
 WATCHLIST_CONFIDENCE = 3.0  # еквівалент оцінки для iALS
 
+# Груповий підбір: частка «найменш задоволеного» в агрегації (0 — просте середнє, 1 — least misery)
+GROUP_MISERY_WEIGHT = 0.5
+# Режим «Відкриття»: відкидається найпопулярніша чверть каталогу, решта штрафується за популярність
+DISCOVERY_POPULAR_QUANTILE = 0.75
+DISCOVERY_POPULARITY_PENALTY = 0.5
+
 
 class RecommendationEngine:
     def __init__(self):
@@ -165,7 +171,7 @@ class RecommendationEngine:
     def recommend(self, sig: UserSignals, *, context: str | None = None, limit: int = 12,
                   diversity: float | None = None, genre_hints: list[int] | None = None,
                   weights_override: dict | None = None, adaptive: bool = True,
-                  exclude_watchlist: bool = False) -> dict:
+                  exclude_watchlist: bool = False, discovery: bool = False) -> dict:
         if limit <= 0:
             raise ValueError("limit must be positive")
         s = self.state
@@ -174,26 +180,21 @@ class RecommendationEngine:
             cfg = replace(cfg, **{k: v for k, v in weights_override.items() if v is not None})
         ctx = CONTEXT_BY_CODE.get(context) if context else None
 
-        idx, r, profile, affinity, n_signals = self.user_profile(sig)
-        g_scores = hybrid.genre_scores(s.GM, affinity)
-        C, sim = hybrid.content_scores(s.X, profile, g_scores, n_signals, cfg.kappa_content)
-        CF, pred, p_u = self._cf(idx, r, sig.watchlist_ids)
-        E = hybrid.standardize(context_match(s.emotions, ctx)) if ctx else None
-        w = hybrid.adaptive_weights(cfg, len(idx), CF is not None, ctx is not None, adaptive=adaptive)
-        score = hybrid.combine(w, C, CF, E, s.quality)
-
-        if genre_hints:
-            cols = [s.genre_ids.index(g) for g in genre_hints if g in s.genre_ids]
-            if cols:
-                score = score * (1 + 0.25 * (s.GM[:, cols].sum(1) > 0))
+        sc = self._score(sig, ctx, cfg, adaptive=adaptive, genre_hints=genre_hints)
+        idx, r, profile, affinity, n_signals = sc["idx"], sc["r"], sc["profile"], sc["affinity"], sc["n_signals"]
+        C, CF, E, pred, p_u, w, score = sc["C"], sc["CF"], sc["E"], sc["pred"], sc["p_u"], sc["w"], sc["score"]
 
         blocked = set(sig.rated_ids) | sig.hidden_ids | (sig.watchlist_ids if exclude_watchlist else set())
         mask = np.isin(s.movie_ids, list(blocked)) | ~s.published
-        ranked_score = np.where(mask, -np.inf, score)
+        order_score = score  # у режимі «Відкриття» порядок змінюється, а показаний збіг — ні
+        if discovery:
+            order_score, popular = self._discovery(score)
+            mask |= popular
+        ranked_score = np.where(mask, -np.inf, order_score)
         order = np.argsort(-ranked_score)
         order = order[np.isfinite(ranked_score[order])]
         lam = cfg.mmr_lambda if diversity is None else 1.0 - diversity
-        picked = hybrid.mmr_rerank(order, score, s.X, limit, lam)
+        picked = hybrid.mmr_rerank(order, order_score, s.X, limit, lam)
 
         liked = idx[r >= max(4.0, self._user_mean(r))] if len(idx) else np.array([], dtype=int)
         liked_r = {int(i): float(v) for i, v in zip(idx, r)}
@@ -227,7 +228,78 @@ class RecommendationEngine:
                 "applied_context": context if ctx else None,
                 "meta": {"n_ratings": int(len(idx)), "n_signals": int(n_signals),
                          "has_profile": profile is not None, "diversity_lambda": lam,
-                         "adaptive": adaptive}}
+                         "adaptive": adaptive, "discovery": discovery}}
+
+    def _score(self, sig: UserSignals, ctx, cfg: hybrid.HybridConfig, *, adaptive: bool = True,
+               genre_hints: list[int] | None = None) -> dict:
+        """Гібридна оцінка r̂ = α′C + β′CF + γE + δ′Q для всього каталогу та її складові."""
+        s = self.state
+        idx, r, profile, affinity, n_signals = self.user_profile(sig)
+        g_scores = hybrid.genre_scores(s.GM, affinity)
+        C, _ = hybrid.content_scores(s.X, profile, g_scores, n_signals, cfg.kappa_content)
+        CF, pred, p_u = self._cf(idx, r, sig.watchlist_ids)
+        E = hybrid.standardize(context_match(s.emotions, ctx)) if ctx else None
+        w = hybrid.adaptive_weights(cfg, len(idx), CF is not None, ctx is not None, adaptive=adaptive)
+        score = hybrid.combine(w, C, CF, E, s.quality)
+        if genre_hints:
+            cols = [s.genre_ids.index(g) for g in genre_hints if g in s.genre_ids]
+            if cols:
+                score = score * (1 + 0.25 * (s.GM[:, cols].sum(1) > 0))
+        return {"idx": idx, "r": r, "profile": profile, "affinity": affinity, "n_signals": n_signals,
+                "C": C, "CF": CF, "E": E, "pred": pred, "p_u": p_u, "w": w, "score": score}
+
+    def _discovery(self, score: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """Режим «Відкриття»: маловідомі фільми, які модель вважає влучними саме для користувача.
+
+        Найпопулярніша чверть каталогу (за кількістю оцінок спільноти) виключається, решта
+        отримує штраф, пропорційний стандартизованому log(1 + кількість оцінок)."""
+        return hybrid.discovery_adjust(score, self.state.count, DISCOVERY_POPULAR_QUANTILE,
+                                       DISCOVERY_POPULARITY_PENALTY)
+
+    # ------------------------------------------------------------ group recommendations
+
+    def recommend_group(self, members: list[tuple[str, UserSignals]], *, context: str | None = None,
+                        limit: int = 12) -> dict:
+        """Підбір для компанії за стратегією «середнє з урахуванням найменш задоволеного».
+
+        Оцінки кожного учасника стандартизуються по каталогу (z-оцінки), після чого
+        group = (1 − w)·mean(z) + w·min(z), w = GROUP_MISERY_WEIGHT. Мінімум не дає обрати
+        фільм, який сподобається більшості, але зовсім не підійде комусь одному.
+        Виключаються фільми, які хтось уже оцінив або приховав."""
+        if not members:
+            raise ValueError("members must not be empty")
+        s = self.state
+        ctx = CONTEXT_BY_CODE.get(context) if context else None
+        blocked: set[int] = set()
+        Z, preds = [], []
+        for _, sig in members:
+            sc = self._score(sig, ctx, self.cfg)
+            Z.append(hybrid.zscore(sc["score"]))
+            preds.append(sc["pred"])
+            blocked |= set(sig.rated_ids) | sig.hidden_ids
+        Z = np.vstack(Z)
+        group = hybrid.group_aggregate(Z, GROUP_MISERY_WEIGHT)
+        mask = np.isin(s.movie_ids, list(blocked)) | ~s.published
+        ranked = np.where(mask, -np.inf, group)
+        order = np.argsort(-ranked)
+        order = order[np.isfinite(ranked[order])]
+        picked = hybrid.mmr_rerank(order, group, s.X, limit, self.cfg.mmr_lambda)
+
+        # Відповідність для учасника: процентиль і місце фільму в його власному рейтингу каталогу
+        sorted_z = [np.sort(z[~mask]) for z in Z]
+        items = []
+        for rank, row in enumerate(picked, 1):
+            fits = []
+            for m, (name, _) in enumerate(members):
+                below = int(np.searchsorted(sorted_z[m], Z[m, row], side="right"))
+                fits.append({"name": name, "fit": round(below / max(len(sorted_z[m]), 1), 3),
+                             "position": len(sorted_z[m]) - below + 1,
+                             "predicted_rating": round(float(preds[m][row]), 2) if preds[m] is not None else None})
+            items.append({**self.card(row), "rank": rank, "score": round(float(group[row]), 4),
+                          "emotions": self._emotion_dict(row, top=3), "members": fits})
+        return {"items": items, "applied_context": context if ctx else None,
+                "strategy": {"name": "average_without_misery", "misery_weight": GROUP_MISERY_WEIGHT,
+                             "members": len(members)}}
 
     def _emotion_dict(self, row: int, top: int | None = None) -> list[dict]:
         v = self.state.emotions[row]

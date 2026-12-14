@@ -39,6 +39,8 @@ class User(Base):
     onboarding_completed: Mapped[bool] = mapped_column(Boolean, default=False)
     role: Mapped[str] = mapped_column(String(16), default=ROLE_USER, server_default=ROLE_USER)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=true())
+    # «Код смаку»: користувач сам створює його, щоб друзі могли підбирати фільми разом із ним
+    taste_code: Mapped[str | None] = mapped_column(String(16), unique=True, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 

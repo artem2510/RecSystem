@@ -14,6 +14,7 @@ import MoviePage from "./pages/Movie";
 import OnboardingPage from "./pages/Onboarding";
 import PremiumPage from "./pages/Premium";
 import ProfilePage from "./pages/Profile";
+import TogetherPage from "./pages/Together";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="lab" element={<LabPage />} />
           <Route path="onboarding" element={<RequireAuth allowOnboarding><OnboardingPage /></RequireAuth>} />
           <Route path="discover" element={<RequireAuth><DiscoverPage /></RequireAuth>} />
+          <Route path="together" element={<RequireAuth><TogetherPage /></RequireAuth>} />
           <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
           <Route path="premium" element={<PremiumPage />} />
           <Route path="checkout/:id" element={<RequireAuth><CheckoutPage /></RequireAuth>} />

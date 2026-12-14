@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Gem, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { Poster } from "../components/Poster";
@@ -109,6 +109,36 @@ export default function LandingPage() {
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-ink-800 bg-ink-900/40">
+        <div className="container-page grid items-center gap-10 py-20 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <div className="eyebrow">Premium</div>
+            <h2 className="h-display mt-3 text-4xl leading-tight">Коли дивитеся не самі</h2>
+            <p className="mt-4 text-fog-400">
+              Основне безкоштовне. Premium додає спільний підбір для компанії та пошук маловідомих фільмів під ваш смак.
+              Перші сім днів можна спробувати безкоштовно.
+            </p>
+            <Link to={user ? "/premium" : "/register"} className="btn-primary mt-8">Що дає Premium <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="card p-6">
+              <Users className="h-6 w-6 text-gold-400" strokeWidth={1.75} />
+              <div className="mt-4 font-medium">Разом</div>
+              <p className="mt-2 text-sm leading-relaxed text-fog-400">
+                Додайте коди смаку друзів, і система обере фільм, який пасує кожному, а не лише більшості.
+              </p>
+            </div>
+            <div className="card p-6">
+              <Gem className="h-6 w-6 text-gold-400" strokeWidth={1.75} />
+              <div className="mt-4 font-medium">Відкриття</div>
+              <p className="mt-2 text-sm leading-relaxed text-fog-400">
+                Сильні, але маловідомі фільми, які модель вважає влучними саме для вас.
+              </p>
+            </div>
           </div>
         </div>
       </section>

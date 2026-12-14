@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import clsx from "clsx";
-import { ArrowRight, RotateCcw, Sparkles, Wand2 } from "lucide-react";
+import { ArrowRight, Gem, RotateCcw, Sparkles, Wand2 } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api, ApiError } from "../api/client";
@@ -17,6 +17,7 @@ export default function DiscoverPage() {
   const [params, setParams] = useSearchParams();
   const context = params.get("context");
   const query = params.get("q");
+  const discovery = premium && params.get("discover") === "1";
   const [text, setText] = useState(query ?? "");
   const [diversity, setDiversity] = useState(0.05);
   const debouncedText = useDebounced(text.trim(), 450);
@@ -30,8 +31,8 @@ export default function DiscoverPage() {
     enabled: debouncedText.length >= 3 && debouncedText !== query,
   });
   const recs = useQuery({
-    queryKey: ["recs", context, query, premium && debouncedDiversity],
-    queryFn: () => api.recommendations({ limit: premium ? 18 : 12, context, query, diversity: premium ? debouncedDiversity : null }),
+    queryKey: ["recs", context, query, premium && debouncedDiversity, discovery],
+    queryFn: () => api.recommendations({ limit: premium ? 18 : 12, context, query, diversity: premium ? debouncedDiversity : null, discovery: discovery || undefined }),
     retry: (n, e) => n < 2 && !(e instanceof ApiError && e.status < 500),
     placeholderData: keepPreviousData,
   });
@@ -45,11 +46,18 @@ export default function DiscoverPage() {
   const choose = (code: string | null) => {
     const next = new URLSearchParams();
     if (code && code !== context) next.set("context", code);
+    if (discovery) next.set("discover", "1");
+    setParams(next);
+  };
+  const toggleDiscovery = () => {
+    const next = new URLSearchParams(params);
+    if (discovery) next.delete("discover");
+    else next.set("discover", "1");
     setParams(next);
   };
   const submitText = (e: FormEvent) => {
     e.preventDefault();
-    if (text.trim()) setParams({ q: text.trim() });
+    if (text.trim()) setParams(discovery ? { q: text.trim(), discover: "1" } : { q: text.trim() });
   };
 
   const hour = new Date().getHours();
@@ -138,6 +146,22 @@ export default function DiscoverPage() {
               <span>Точніше</span><span>Більше відкриттів</span>
             </div>
           </div>
+          <div className="mt-6 border-t border-ink-700 pt-5">
+            <button
+              onClick={premium ? toggleDiscovery : undefined}
+              disabled={!premium}
+              aria-pressed={discovery}
+              className={clsx("flex w-full items-start gap-3 rounded-xl border p-3.5 text-left transition-colors",
+                discovery ? "border-gold-500/60 bg-gold-500/10" : "border-ink-700 enabled:hover:border-ink-600", !premium && "opacity-70")}
+            >
+              <Gem className={clsx("mt-0.5 h-4 w-4 shrink-0", discovery ? "text-gold-300" : "text-fog-400")} />
+              <span>
+                <span className="block text-sm text-fog-100">Режим «Відкриття»</span>
+                <span className="mt-0.5 block text-[12px] leading-snug text-fog-500">Маловідомі фільми, які модель вважає влучними саме для вас</span>
+              </span>
+            </button>
+            {!premium && <Link to="/premium" className="mt-2 inline-block text-xs text-gold-300 hover:underline">Доступно в Premium</Link>}
+          </div>
           {recs.data && (
             <div className="mt-5 border-t border-ink-700 pt-4 text-[11px] leading-relaxed text-fog-500">
               Враховано {recs.data.meta.n_ratings} {plural(recs.data.meta.n_ratings, "оцінку", "оцінки", "оцінок")} і{" "}
@@ -151,7 +175,7 @@ export default function DiscoverPage() {
       <div className="mt-14">
         <div className="mb-6 flex items-baseline justify-between">
           <h2 className="h-display text-2xl">
-            {applied ? <>Для настрою «{contextName[applied]}»</> : "Ваша персональна підбірка"}
+            {discovery ? "Відкриття" : applied ? "Для настрою" : "Ваша персональна підбірка"}{applied && <>{discovery ? " для настрою" : ""} «{contextName[applied]}»</>}
           </h2>
           {recs.isFetching && <Spinner className="text-fog-500" />}
         </div>

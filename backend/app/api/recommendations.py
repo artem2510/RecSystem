@@ -16,13 +16,16 @@ from app.services.signals import load_signals
 router = APIRouter(tags=["Рекомендації"])
 
 
-def _check_plan(db: Session, user: User, *, limit: int, query: str | None, diversity: float | None) -> None:
+def _check_plan(db: Session, user: User, *, limit: int, query: str | None, diversity: float | None,
+                discovery: bool = False) -> None:
     """Обмеження безкоштовного тарифу; 402 підказує клієнтові запропонувати Premium."""
     plan = entitlements(db, user)
     if limit > plan.max_items:
         raise HTTPException(402, f"У безкоштовному тарифі доступно до {plan.max_items} фільмів у підбірці")
     if diversity is not None and not plan.diversity_control:
         raise HTTPException(402, "Керування різноманітністю доступне в Premium")
+    if discovery and not plan.discovery:
+        raise HTTPException(402, "Режим «Відкриття» доступний у Premium")
     if query and plan.mood_queries_per_day is not None:
         used = mood_queries_today(db, user)
         if query not in used and len(used) >= plan.mood_queries_per_day:
@@ -37,6 +40,7 @@ def recommendations(
     query: str | None = Query(None, max_length=300, description="Вільний опис настрою"),
     diversity: float | None = Query(None, ge=0, le=1, description="1 − λ для MMR"),
     exclude_watchlist: bool = False,
+    discovery: bool = Query(False, description="Режим «Відкриття»: маловідомі фільми під ваш смак (Premium)"),
     # параметри «пісочниці» для дослідження впливу ваг
     alpha: float | None = Query(None, ge=0, le=5), beta: float | None = Query(None, ge=0, le=5),
     gamma: float | None = Query(None, ge=0, le=0.9), delta: float | None = Query(None, ge=0, le=10),
@@ -47,7 +51,7 @@ def recommendations(
     if context and context not in CONTEXT_BY_CODE:
         raise HTTPException(422, "Невідомий контекст")
     query = query.strip() if query else None
-    _check_plan(db, user, limit=limit, query=query, diversity=diversity)
+    _check_plan(db, user, limit=limit, query=query, diversity=diversity, discovery=discovery)
     t0 = time.perf_counter()
     detection, hints = None, None
     if query:
@@ -57,7 +61,7 @@ def recommendations(
     override = {"alpha": alpha, "beta": beta, "gamma": gamma, "delta": delta, "kappa": kappa}
     out = engine.recommend(load_signals(db, user.id), context=context, limit=limit, diversity=diversity,
                            genre_hints=hints, weights_override=override, adaptive=adaptive,
-                           exclude_watchlist=exclude_watchlist)
+                           exclude_watchlist=exclude_watchlist, discovery=discovery)
     latency = (time.perf_counter() - t0) * 1000
     rec_id = None
     if log or query:  # за описами настрою рахується денний ліміт тарифу

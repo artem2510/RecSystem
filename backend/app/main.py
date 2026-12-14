@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import admin, auth, billing, catalog, insights, interactions, recommendations
+from app.api import admin, auth, billing, catalog, insights, interactions, recommendations, together
 from app.core.config import settings
 from app.core.database import SessionLocal
 from app.core.migrate import upgrade_schema
@@ -42,7 +42,7 @@ async def billing_error(_: Request, exc: BillingError):
     return JSONResponse({"detail": str(exc)}, status_code=400)
 
 
-for module in (auth, catalog, recommendations, interactions, insights, billing, admin):
+for module in (auth, catalog, recommendations, interactions, insights, billing, together, admin):
     app.include_router(module.router, prefix=settings.API_PREFIX)
 
 

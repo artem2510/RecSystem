@@ -129,3 +129,28 @@ test("сторінка фільму показує, де його подивит
   await page.reload();
   await expect(block.getByLabel("Країна")).toHaveValue("PL");
 });
+
+test("«Разом»: пробний Premium і спільний підбір за кодом смаку друга", async ({ page }) => {
+  const login = await page.request.post("/api/v1/auth/login", { data: { email: "demo@rakurs.app", password: "kino-vechir-2026" } });
+  const token = (await login.json()).access_token;
+  const friend = await page.request.post("/api/v1/me/taste-code", { headers: { Authorization: `Bearer ${token}` } });
+  const code: string = (await friend.json()).code;
+
+  await register(page);
+  await skipOnboarding(page);
+  await page.goto("/together");
+  await expect(page.getByRole("heading", { name: /у Premium/ })).toBeVisible();
+  await page.getByRole("button", { name: /Спробувати 7 днів/ }).first().click();
+
+  await page.getByLabel("Код смаку друга").fill(code.toLowerCase());
+  await page.getByRole("button", { name: "Додати" }).click();
+  await expect(page.getByRole("button", { name: /^Прибрати / })).toBeVisible();
+  await page.getByRole("button", { name: "Розслабитися" }).click();
+  await page.getByRole("button", { name: "Підібрати для всіх" }).click();
+  await expect(page.getByRole("heading", { name: "Для 2 глядачів" })).toBeVisible();
+  await expect(page.locator('a[href^="/movie/"]').first()).toContainText("Ви");
+
+  await page.goto("/discover?discover=1");
+  await expect(page.getByRole("heading", { name: "Відкриття" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Режим «Відкриття»/ })).toHaveAttribute("aria-pressed", "true");
+});

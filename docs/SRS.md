@@ -76,6 +76,9 @@
 | FR-20 | Дії адміністратора записуються в журнал | О | `models.AdminAction` | `test_block_and_promote_user` |
 | FR-21 | Сторінка «Дослідження» з результатами експериментів і пісочницею | Б | `api/insights.py` | `test_analytics_and_lab`, E2E-6 |
 | FR-22 | «Де подивитися»: легальні сервіси для обраної країни з розподілом на підписку, оренду й купівлю; облік переходів | Б | `services/watch.py`, `WhereToWatch.tsx` | `test_watch.py`, E2E-7 |
+| FR-23 | «Разом»: підбір для компанії до 4 людей за кодами смаку друзів, з відповідністю для кожного учасника (Premium); код смаку користувач створює, змінює й вимикає сам | Б | `api/together.py`, `engine.recommend_group` | `test_together.py`, E2E-8 |
+| FR-24 | Режим «Відкриття»: маловідомі фільми під смак користувача (Premium) | Б | `engine._discovery` | `test_discovery_prefers_lesser_known_films`, E2E-8 |
+| FR-25 | Пробний Premium на 7 днів, один раз на користувача, без оплати | Б | `services/billing.py` | `test_trial_once_then_paid_extends_it`, E2E-8 |
 
 E2E-1…7 — сценарії з [scenarios.spec.ts](../frontend/e2e/scenarios.spec.ts) за порядком.
 

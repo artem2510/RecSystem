@@ -58,7 +58,7 @@ export interface RecommendationResponse {
   items: RecommendedMovie[];
   weights: Weights;
   applied_context: string | null;
-  meta: { n_ratings: number; n_signals: number; adaptive: boolean };
+  meta: { n_ratings: number; n_signals: number; adaptive: boolean; discovery?: boolean };
   recommendation_id: number | null;
   latency_ms: number;
   detection: { context: string; confidence: number } | null;
@@ -177,12 +177,16 @@ export interface Entitlements {
   max_items: number;
   mood_queries_per_day: number | null;
   diversity_control: boolean;
+  group_watch: boolean;
+  discovery: boolean;
 }
 
 export interface Plans {
   free: Entitlements;
   premium: Entitlements;
   plans: { code: string; name: string; price: number; currency: string; days: number }[];
+  trial_days: number;
+  group_max_members: number;
   available: boolean;
   sandbox: boolean;
 }
@@ -201,8 +205,29 @@ export interface Payment {
 export interface SubscriptionState {
   entitlements: Entitlements;
   mood_queries_used: number;
-  subscription: { plan_code: string; plan_name: string; current_period_end: string; auto_renew: boolean } | null;
+  subscription: { plan_code: string; plan_name: string; current_period_end: string; auto_renew: boolean; trial: boolean } | null;
+  trial_available: boolean;
   payments: Payment[];
+}
+
+export interface GroupMember {
+  name: string;
+  fit: number;
+  position: number;
+  predicted_rating: number | null;
+}
+
+export interface GroupMovie extends MovieCard {
+  rank: number;
+  score: number;
+  emotions: EmotionValue[];
+  members: GroupMember[];
+}
+
+export interface GroupResponse {
+  items: GroupMovie[];
+  applied_context: string | null;
+  strategy: { name: string; misery_weight: number; members: number };
 }
 
 export interface LoadTest {
@@ -224,10 +249,11 @@ export interface LoadTest {
 export interface AdminOverview {
   users: { total: number; blocked: number; new_7d: number; active_7d: number };
   catalog: { total: number; unpublished: number };
-  revenue: { active_subscriptions: number; conversion: number; mrr: number; revenue_total: number; revenue_30d: number; sandbox: boolean };
+  revenue: { active_subscriptions: number; active_trials: number; conversion: number; mrr: number; revenue_total: number; revenue_30d: number; sandbox: boolean };
   model: { trained_at: string; train_seconds: number; ratings: number; sbert: boolean };
   latency_7d: { p50: number; p95: number };
   watch_clicks_30d: number;
+  group_sessions_30d: number;
 }
 
 export interface AdminUser {

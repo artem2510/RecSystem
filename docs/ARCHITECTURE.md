@@ -189,7 +189,8 @@ erDiagram
         string password_hash
         string role
         bool is_active
-        bool is_community }
+        bool is_community
+        string taste_code UK }
     MOVIE { int id PK
         int tmdb_id UK
         string title

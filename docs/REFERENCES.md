@@ -6,7 +6,8 @@
 **Перед тим як посилатися на джерело, відкрийте його і прочитайте**: у записці посилання має підтверджувати конкретне
 твердження. Непотрібні позиції вилучіть, решту перенумеруйте за порядком появи в тексті.
 
-Вимоги методички та стан списку: понад 30 джерел — 52; понад 15 наукових — 43; праці, старші за 2021 рік, — 5 з 52 (≤ 10 %).
+Вимоги методички та стан списку: понад 30 джерел — 54; понад 15 наукових — 45; праці, старші за 2021 рік, — 5 з 54 (≤ 10 %).
+Позиції 52–54 звірено з Crossref 14.12.2026.
 
 
 ## Емоції, контекст і наміри
@@ -90,6 +91,8 @@
 50. Taste: Movie & TV Suggestions. *App Store*. URL: https://apps.apple.com/us/app/id1361180197 (дата звернення: 12.12.2026).
 51. Інтернет-еквайринг: порівняння тарифів. *monobank*. URL: https://monobank.ua/compare/internet-acquiring (дата звернення: 12.12.2026).
 52. Temoshok D., Fenton J. L., Choong Y.-Y., Lefkovitz N., Regenscheid A., Galluzzo R., Richer J. P. Digital Identity Guidelines: Authentication and Authenticator Management : NIST Special Publication 800-63B-4. Gaithersburg : National Institute of Standards and Technology, 2025. https://doi.org/10.6028/NIST.SP.800-63B-4.
+53. Ceh-Varela E., Cao H., Lauw H. W. Performance Evaluation of Aggregation-based Group Recommender Systems for Ephemeral Groups. *ACM Transactions on Intelligent Systems and Technology*. 2022. Т. 13, № 6. С. 1–26. https://doi.org/10.1145/3542804.
+54. Gorbatenko A. A., Hodovychenko M. A. Methods of preference aggregation in group recommender systems. *Applied Aspects of Information Technology*. 2024. Т. 7, № 1. С. 13–23. https://doi.org/10.15276/aait.07.2024.1.
 
 Позиція 28 — стаття в режимі раннього доступу: станом на 14.12.2026 Crossref не містить ні тому, ні номера випуску, лише номер статті 3820245. Якщо видавець згодом призначить том, звірте його за DOI (https://api.crossref.org/works/10.1145/3820245).
 

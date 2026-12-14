@@ -39,12 +39,23 @@ class Entitlements:
     max_items: int
     mood_queries_per_day: int | None  # None — без обмежень
     diversity_control: bool
+    group_watch: bool  # «Разом»: підбір для компанії до GROUP_MAX_FRIENDS + 1 людей
+    discovery: bool  # «Відкриття»: маловідомі фільми під смак користувача
 
 
 PLANS = {p.code: p for p in (Plan("premium_month", "Premium на місяць", 9900, 30),
                              Plan("premium_year", "Premium на рік", 89000, 365))}
-FREE = Entitlements(premium=False, max_items=12, mood_queries_per_day=5, diversity_control=False)
-PREMIUM = Entitlements(premium=True, max_items=50, mood_queries_per_day=None, diversity_control=True)
+# Пробний період: один раз на користувача, без оплати й без автопродовження
+TRIAL = Plan("trial", "Пробний Premium", 0, 7)
+FREE = Entitlements(premium=False, max_items=12, mood_queries_per_day=5, diversity_control=False,
+                    group_watch=False, discovery=False)
+PREMIUM = Entitlements(premium=True, max_items=50, mood_queries_per_day=None, diversity_control=True,
+                       group_watch=True, discovery=True)
+GROUP_MAX_FRIENDS = 3
+
+
+def plan_name(code: str) -> str:
+    return TRIAL.name if code == TRIAL.code else PLANS[code].name
 
 
 class BillingError(Exception):
@@ -163,6 +174,25 @@ def extend_subscription(db: Session, user_id: int, plan: Plan, now: datetime | N
     return sub
 
 
+def trial_available(db: Session, user: User) -> bool:
+    """Пробний період доступний тому, хто ще не мав жодної підписки й не платив."""
+    if user.role == ROLE_ADMIN or db.get(Subscription, user.id) is not None:
+        return False
+    return db.scalar(select(func.count()).select_from(Payment).where(
+        Payment.user_id == user.id, Payment.status == "paid")) == 0
+
+
+def start_trial(db: Session, user: User) -> Subscription:
+    if not trial_available(db, user):
+        raise BillingError("Пробний період можна активувати лише один раз")
+    now = utcnow()
+    sub = Subscription(user_id=user.id, plan_code=TRIAL.code, started_at=now,
+                       current_period_end=now + timedelta(days=TRIAL.days), auto_renew=False)
+    db.add(sub)
+    db.commit()
+    return sub
+
+
 def cancel_subscription(db: Session, user: User) -> Subscription:
     """Вимикає автопродовження; доступ зберігається до кінця оплаченого періоду."""
     sub = active_subscription(db, user)
@@ -176,11 +206,13 @@ def cancel_subscription(db: Session, user: User) -> Subscription:
 def revenue_metrics(db: Session, now: datetime | None = None) -> dict:
     """MRR, конверсія та виручка — показники для адміністратора."""
     now = now or utcnow()
-    subs = db.scalars(select(Subscription).where(Subscription.current_period_end > now)).all()
+    active = db.scalars(select(Subscription).where(Subscription.current_period_end > now)).all()
+    subs = [s for s in active if s.plan_code in PLANS]
     users = db.scalar(select(func.count()).select_from(User).where(User.is_community.is_(False))) or 0
     mrr = sum(PLANS[s.plan_code].price / PLANS[s.plan_code].days * 30 for s in subs if s.auto_renew)
     paid = select(func.coalesce(func.sum(Payment.amount), 0)).where(Payment.status == "paid")
-    return {"active_subscriptions": len(subs), "conversion": len(subs) / users if users else 0.0,
+    return {"active_subscriptions": len(subs), "active_trials": len(active) - len(subs),
+            "conversion": len(subs) / users if users else 0.0,
             "mrr": round(mrr / 100, 2), "revenue_total": db.scalar(paid) / 100,
             "revenue_30d": db.scalar(paid.where(Payment.paid_at >= now - timedelta(days=30))) / 100,
             "sandbox": settings.PAYMENT_PROVIDER == "sandbox"}

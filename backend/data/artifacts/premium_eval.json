@@ -1,0 +1,360 @@
+{
+ "generated_at": "2026-12-14T13:46:48",
+ "seed": 42,
+ "params": {
+  "discovery_quantile": 0.75,
+  "discovery_penalty": 0.5,
+  "group_misery_weight": 0.5
+ },
+ "e11_discovery": {
+  "n_users": 515,
+  "n_users_with_tail_relevant": 394,
+  "popular_threshold_ratings": 34.0,
+  "summary": {
+   "usual": {
+    "precision@10": 0.2075728155339806,
+    "recall@10": 0.24991705700932654,
+    "ndcg@10": 0.26224400418092403,
+    "novelty@10": 2.341444981289608,
+    "long_tail_share@10": 0.01320388349514563,
+    "median_ratings@10": 125.65728155339806,
+    "tail_hit@10": 0.03553299492385787,
+    "coverage@10": 0.1965547703180212
+   },
+   "discovery": {
+    "precision@10": 0.05631067961165048,
+    "recall@10": 0.04987446842233652,
+    "ndcg@10": 0.05566567734587814,
+    "novelty@10": 4.883348686506763,
+    "long_tail_share@10": 1.0,
+    "median_ratings@10": 22.532038834951457,
+    "tail_hit@10": 0.4517766497461929,
+    "coverage@10": 0.4333038869257951
+   }
+  },
+  "significance_discovery_vs_usual": {
+   "ndcg@10": {
+    "mean_diff": -0.20657832683504593,
+    "ci95": [
+     -0.22817408110386567,
+     -0.1860583899675378
+    ],
+    "p_value": 2.0348735622417215e-53,
+    "p_holm": 4.069747124483443e-53,
+    "significant": true
+   },
+   "novelty@10": {
+    "mean_diff": 2.541903705217155,
+    "ci95": [
+     2.5063349547069658,
+     2.5763777195084057
+    ],
+    "p_value": 4.494756023753775e-86,
+    "p_holm": 1.3484268071261326e-85,
+    "significant": true
+   },
+   "long_tail_share@10": {
+    "mean_diff": 0.9867961165048544,
+    "ci95": [
+     0.9823300970873786,
+     0.9906796116504855
+    ],
+    "p_value": 6.613156132289913e-106,
+    "p_holm": 2.6452624529159652e-105,
+    "significant": true
+   },
+   "tail_hit@10": {
+    "mean_diff": 0.41624365482233505,
+    "ci95": [
+     0.37055837563451777,
+     0.467005076142132
+    ],
+    "p_value": 4.0871867343472674e-37,
+    "p_holm": 4.0871867343472674e-37,
+    "significant": true
+   }
+  }
+ },
+ "e12_groups": {
+  "groups_per_size": 300,
+  "strategies": {
+   "host": "Особиста добірка ініціатора",
+   "average": "Середнє (w = 0)",
+   "without_misery": "Середнє без нещасних (w = 0,5)",
+   "least_misery": "Найменш задоволений (w = 1)"
+  },
+  "by_size": {
+   "2": {
+    "summary": {
+     "host": {
+      "mean_precision@10": 0.12283333333333334,
+      "min_precision@10": 0.029333333333333336,
+      "all_members_hit@10": 0.24,
+      "min_member_percentile@10": 0.8538218360326602
+     },
+     "average": {
+      "mean_precision@10": 0.12916666666666668,
+      "min_precision@10": 0.04133333333333333,
+      "all_members_hit@10": 0.32,
+      "min_member_percentile@10": 0.981224264831894
+     },
+     "without_misery": {
+      "mean_precision@10": 0.12566666666666668,
+      "min_precision@10": 0.03733333333333333,
+      "all_members_hit@10": 0.2866666666666667,
+      "min_member_percentile@10": 0.9837385190619204
+     },
+     "least_misery": {
+      "mean_precision@10": 0.12300000000000001,
+      "min_precision@10": 0.034333333333333334,
+      "all_members_hit@10": 0.2633333333333333,
+      "min_member_percentile@10": 0.9820236817508142
+     }
+    },
+    "significance": {
+     "without_misery_vs_host:mean_precision@10": {
+      "mean_diff": 0.0028333333333333353,
+      "ci95": [
+       -0.006999999999999998,
+       0.011833333333333335
+      ],
+      "p_value": 0.3667700906082918,
+      "p_holm": 0.3667700906082918,
+      "significant": false
+     },
+     "without_misery_vs_host:min_precision@10": {
+      "mean_diff": 0.008,
+      "ci95": [
+       0.002333333333333334,
+       0.013666666666666669
+      ],
+      "p_value": 0.005291750180522081,
+      "p_holm": 0.026458750902610406,
+      "significant": true
+     },
+     "without_misery_vs_host:min_member_percentile@10": {
+      "mean_diff": 0.12991668302926035,
+      "ci95": [
+       0.11606094840219158,
+       0.14425456909101375
+      ],
+      "p_value": 1.9023875436715707e-50,
+      "p_holm": 1.1414325262029425e-49,
+      "significant": true
+     },
+     "without_misery_vs_average:mean_precision@10": {
+      "mean_diff": -0.003500000000000001,
+      "ci95": [
+       -0.0075000000000000015,
+       0.0004999999999999995
+      ],
+      "p_value": 0.06576626017648353,
+      "p_holm": 0.13153252035296706,
+      "significant": false
+     },
+     "without_misery_vs_average:min_precision@10": {
+      "mean_diff": -0.004,
+      "ci95": [
+       -0.007333333333333334,
+       -0.001
+      ],
+      "p_value": 0.01457392692998461,
+      "p_holm": 0.043721780789953826,
+      "significant": true
+     },
+     "without_misery_vs_average:min_member_percentile@10": {
+      "mean_diff": 0.0025142542300266467,
+      "ci95": [
+       0.001335397666612092,
+       0.004142482574525314
+      ],
+      "p_value": 0.00907765249257081,
+      "p_holm": 0.03631060997028324,
+      "significant": true
+     }
+    }
+   },
+   "3": {
+    "summary": {
+     "host": {
+      "mean_precision@10": 0.09144444444444444,
+      "min_precision@10": 0.005,
+      "all_members_hit@10": 0.05,
+      "min_member_percentile@10": 0.7736215803497152
+     },
+     "average": {
+      "mean_precision@10": 0.09533333333333331,
+      "min_precision@10": 0.011,
+      "all_members_hit@10": 0.10666666666666667,
+      "min_member_percentile@10": 0.9577077765167441
+     },
+     "without_misery": {
+      "mean_precision@10": 0.08988888888888888,
+      "min_precision@10": 0.009333333333333334,
+      "all_members_hit@10": 0.09333333333333334,
+      "min_member_percentile@10": 0.9679163823073479
+     },
+     "least_misery": {
+      "mean_precision@10": 0.08222222222222221,
+      "min_precision@10": 0.007666666666666668,
+      "all_members_hit@10": 0.07666666666666666,
+      "min_member_percentile@10": 0.9671737435385301
+     }
+    },
+    "significance": {
+     "without_misery_vs_host:mean_precision@10": {
+      "mean_diff": -0.0015555555555555533,
+      "ci95": [
+       -0.008894444444444432,
+       0.005891666666666655
+      ],
+      "p_value": 0.7311085819277654,
+      "p_holm": 0.7311085819277654,
+      "significant": false
+     },
+     "without_misery_vs_host:min_precision@10": {
+      "mean_diff": 0.004333333333333333,
+      "ci95": [
+       0.0010000000000000002,
+       0.007666666666666668
+      ],
+      "p_value": 0.012354585017871936,
+      "p_holm": 0.03706375505361581,
+      "significant": true
+     },
+     "without_misery_vs_host:min_member_percentile@10": {
+      "mean_diff": 0.1942948019576327,
+      "ci95": [
+       0.17755778351969842,
+       0.2110447352947468
+      ],
+      "p_value": 6.083559849691437e-51,
+      "p_holm": 3.650135909814862e-50,
+      "significant": true
+     },
+     "without_misery_vs_average:mean_precision@10": {
+      "mean_diff": -0.0054444444444444445,
+      "ci95": [
+       -0.008558333333333331,
+       -0.0023333333333333327
+      ],
+      "p_value": 0.0048799568921826745,
+      "p_holm": 0.019519827568730698,
+      "significant": true
+     },
+     "without_misery_vs_average:min_precision@10": {
+      "mean_diff": -0.0016666666666666668,
+      "ci95": [
+       -0.004000000000000001,
+       0.0006666666666666668
+      ],
+      "p_value": 0.16551785869747015,
+      "p_holm": 0.3310357173949403,
+      "significant": false
+     },
+     "without_misery_vs_average:min_member_percentile@10": {
+      "mean_diff": 0.010208605790603545,
+      "ci95": [
+       0.008086281583894728,
+       0.012377581936302298
+      ],
+      "p_value": 1.8094809950788467e-26,
+      "p_holm": 9.047404975394234e-26,
+      "significant": true
+     }
+    }
+   },
+   "4": {
+    "summary": {
+     "host": {
+      "mean_precision@10": 0.06966666666666667,
+      "min_precision@10": 0.0016666666666666668,
+      "all_members_hit@10": 0.016666666666666666,
+      "min_member_percentile@10": 0.6941810161953043
+     },
+     "average": {
+      "mean_precision@10": 0.07475,
+      "min_precision@10": 0.0023333333333333335,
+      "all_members_hit@10": 0.023333333333333334,
+      "min_member_percentile@10": 0.9162332791335673
+     },
+     "without_misery": {
+      "mean_precision@10": 0.06783333333333334,
+      "min_precision@10": 0.002666666666666667,
+      "all_members_hit@10": 0.02666666666666667,
+      "min_member_percentile@10": 0.9447105664803879
+     },
+     "least_misery": {
+      "mean_precision@10": 0.06391666666666666,
+      "min_precision@10": 0.002666666666666667,
+      "all_members_hit@10": 0.02666666666666667,
+      "min_member_percentile@10": 0.9455108349429789
+     }
+    },
+    "significance": {
+     "without_misery_vs_host:mean_precision@10": {
+      "mean_diff": -0.0018333333333333335,
+      "ci95": [
+       -0.007335416666666664,
+       0.003999999999999999
+      ],
+      "p_value": 0.22064564087271532,
+      "p_holm": 0.661936922618146,
+      "significant": false
+     },
+     "without_misery_vs_host:min_precision@10": {
+      "mean_diff": 0.0010000000000000002,
+      "ci95": [
+       -0.0010000000000000002,
+       0.003
+      ],
+      "p_value": 0.31731050786291415,
+      "p_holm": 0.661936922618146,
+      "significant": false
+     },
+     "without_misery_vs_host:min_member_percentile@10": {
+      "mean_diff": 0.2505295502850835,
+      "ci95": [
+       0.2337942183811408,
+       0.26805245203216627
+      ],
+      "p_value": 6.083559849691437e-51,
+      "p_holm": 3.650135909814862e-50,
+      "significant": true
+     },
+     "without_misery_vs_average:mean_precision@10": {
+      "mean_diff": -0.006916666666666667,
+      "ci95": [
+       -0.00975,
+       -0.004083333333333334
+      ],
+      "p_value": 2.4540524291483284e-05,
+      "p_holm": 9.816209716593314e-05,
+      "significant": true
+     },
+     "without_misery_vs_average:min_precision@10": {
+      "mean_diff": 0.0003333333333333334,
+      "ci95": [
+       -0.0006666666666666668,
+       0.0016666666666666668
+      ],
+      "p_value": 0.5637028616507731,
+      "p_holm": 0.661936922618146,
+      "significant": false
+     },
+     "without_misery_vs_average:min_member_percentile@10": {
+      "mean_diff": 0.02847728734682037,
+      "ci95": [
+       0.02427968869776205,
+       0.03347532857094665
+      ],
+      "p_value": 4.421140231940856e-37,
+      "p_holm": 2.210570115970428e-36,
+      "significant": true
+     }
+    }
+   }
+  }
+ },
+ "total_seconds": 6.4
+}
