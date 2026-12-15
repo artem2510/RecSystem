@@ -56,10 +56,10 @@ export function ExplanationPanel({ explanation, score }: { explanation: Explanat
       <div>
         <div className="mb-2 flex items-baseline justify-between">
           <span className="eyebrow">Внесок складових</span>
-          <span className="text-xs tabular-nums text-fog-400">r̂ = {score.toFixed(3)}</span>
+          <span className="shrink-0 pl-2 text-xs tabular-nums text-fog-400" title="Сума внесків складових">r̂ = {score.toFixed(3)}</span>
         </div>
         <ContributionBar contributions={contributions} />
-        <div className="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-1">
+        <div className="mt-2.5 grid grid-cols-1 gap-y-1">
           {FACTOR_ORDER.map((f) => (
             <div key={f} className="flex items-center justify-between text-[11px] text-fog-400">
               <span className="flex items-center gap-1.5">

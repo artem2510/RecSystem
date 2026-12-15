@@ -128,3 +128,13 @@ def test_admin_sees_trials_and_group_sessions(client, admin_headers):
     data = client.get(f"{API}/admin/overview", headers=admin_headers).json()
     assert data["revenue"]["active_trials"] >= 1 and data["group_sessions_30d"] >= 1
     assert client.post(f"{API}/me/subscription/trial", headers=admin_headers).status_code == 400
+
+
+def test_match_stays_within_100_percent_with_mood_text(client, demo_headers):
+    """Підсилення жанрів-підказок впливає на порядок, але не на відсоток збігу."""
+    r = client.get(f"{API}/recommendations", params={"query": "хочу щось смішне й легке комедію", "limit": 30,
+                                                     "log": False}, headers=demo_headers)
+    assert r.status_code == 200
+    items = r.json()["items"]
+    assert all(0 <= i["match"] <= 1 for i in items)
+    assert any(i["score"] > i["match"] for i in items)  # підсилення справді спрацювало

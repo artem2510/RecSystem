@@ -42,7 +42,7 @@ export function RecommendationCard({ movie, recommendationId, context }: {
     setOpen((o) => !o);
   };
   return (
-    <div className="group relative animate-fade-up" style={{ animationDelay: `${movie.rank * 25}ms` }}>
+    <div className={clsx("group relative animate-fade-up", open && "z-30")} style={{ animationDelay: `${movie.rank * 25}ms` }}>
       <Link
         to={`/movie/${movie.id}`}
         onClick={() => api.event({ event_type: "rec_click", movie_id: movie.id, recommendation_id: recommendationId, context })}
@@ -51,7 +51,7 @@ export function RecommendationCard({ movie, recommendationId, context }: {
         <div className="relative">
           <Poster path={movie.poster_path} title={movie.title} className="ring-1 ring-ink-700/60 transition duration-300 group-hover:ring-gold-500/50" />
           <div className="absolute left-2.5 top-2.5 rounded-full bg-ink-950/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-gold-300 backdrop-blur">
-            {Math.round(movie.score * 100)}% збіг
+            {Math.round(Math.min(Math.max(movie.match ?? movie.score, 0), 1) * 100)}% збіг
           </div>
         </div>
         <div className="mt-3">
@@ -72,7 +72,7 @@ export function RecommendationCard({ movie, recommendationId, context }: {
       </button>
       {open && (
         <div className="absolute inset-x-0 top-full z-20 mt-2 rounded-2xl border border-ink-700 bg-ink-850 p-4 shadow-card">
-          <ExplanationPanel explanation={e} score={movie.score} />
+          <ExplanationPanel explanation={e} score={movie.match ?? movie.score} />
         </div>
       )}
     </div>

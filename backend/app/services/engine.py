@@ -183,6 +183,7 @@ class RecommendationEngine:
         sc = self._score(sig, ctx, cfg, adaptive=adaptive, genre_hints=genre_hints)
         idx, r, profile, affinity, n_signals = sc["idx"], sc["r"], sc["profile"], sc["affinity"], sc["n_signals"]
         C, CF, E, pred, p_u, w, score = sc["C"], sc["CF"], sc["E"], sc["pred"], sc["p_u"], sc["w"], sc["score"]
+        match = sc["match"]
 
         blocked = set(sig.rated_ids) | sig.hidden_ids | (sig.watchlist_ids if exclude_watchlist else set())
         mask = np.isin(s.movie_ids, list(blocked)) | ~s.published
@@ -221,6 +222,7 @@ class RecommendationEngine:
                 neighbor_evidence=self._neighbor_evidence(p_u, row) if p_u is not None else None,
                 context=context if ctx else None, item_emotions=s.emotions[row])
             items.append({**self.card(row), "rank": rank, "score": round(float(score[row]), 4),
+                          "match": round(float(match[row]), 4),
                           "components": {k: (round(v, 4) if v is not None else None) for k, v in comps.items()},
                           "emotions": self._emotion_dict(row, top=3), "explanation": expl})
 
@@ -241,12 +243,15 @@ class RecommendationEngine:
         E = hybrid.standardize(context_match(s.emotions, ctx)) if ctx else None
         w = hybrid.adaptive_weights(cfg, len(idx), CF is not None, ctx is not None, adaptive=adaptive)
         score = hybrid.combine(w, C, CF, E, s.quality)
+        # Відсоток збігу для інтерфейсу: зважене середнє складових ∈ [0, 1] (ваги в сумі дають 1),
+        # без підсилення жанрів-підказок, яке потрібне лише для порядку
+        match = np.clip(score, 0.0, 1.0)
         if genre_hints:
             cols = [s.genre_ids.index(g) for g in genre_hints if g in s.genre_ids]
             if cols:
                 score = score * (1 + 0.25 * (s.GM[:, cols].sum(1) > 0))
         return {"idx": idx, "r": r, "profile": profile, "affinity": affinity, "n_signals": n_signals,
-                "C": C, "CF": CF, "E": E, "pred": pred, "p_u": p_u, "w": w, "score": score}
+                "C": C, "CF": CF, "E": E, "pred": pred, "p_u": p_u, "w": w, "score": score, "match": match}
 
     def _discovery(self, score: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Режим «Відкриття»: маловідомі фільми, які модель вважає влучними саме для користувача.

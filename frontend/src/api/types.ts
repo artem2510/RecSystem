@@ -43,6 +43,8 @@ export interface Explanation {
 export interface RecommendedMovie extends MovieCard {
   rank: number;
   score: number;
+  /** Відсоток збігу ∈ [0, 1] для показу; score — оцінка для ранжування. */
+  match: number;
   emotions: EmotionValue[];
   explanation: Explanation;
 }
