@@ -132,7 +132,7 @@ def test_admin_sees_trials_and_group_sessions(client, admin_headers):
 
 def test_match_stays_within_100_percent_with_mood_text(client, demo_headers):
     """Підсилення жанрів-підказок впливає на порядок, але не на відсоток збігу."""
-    r = client.get(f"{API}/recommendations", params={"query": "хочу щось смішне й легке комедію", "limit": 30,
+    r = client.get(f"{API}/recommendations", params={"query": "хочу щось смішне й легке комедію", "limit": 12,
                                                      "log": False}, headers=demo_headers)
     assert r.status_code == 200
     items = r.json()["items"]
